@@ -421,10 +421,21 @@ def api_settle():
     return jsonify({"settled":settled,"balance":SIM_DATA["balance"]})
 
 # ==================== 启动 ====================
+_data_initialized = False
+
+def _init_data():
+    global _data_initialized
+    if not _data_initialized:
+        _data_initialized = True
+        try:
+            data_manager.fetch_all()
+        except Exception:
+            pass
+
+@app.before_request
+def _lazy_init():
+    _init_data()
+
 if __name__ == '__main__':
-    data_manager.start_auto_update(interval=300)
     port = int(os.environ.get('PORT', 8000))
     app.run(host='0.0.0.0', port=port, debug=False)
-else:
-    # 生产环境（gunicorn）自动加载数据
-    data_manager.start_auto_update(interval=300)
