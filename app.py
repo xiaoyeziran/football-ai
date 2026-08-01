@@ -2,6 +2,7 @@
 import json, random, math, hashlib, os, threading, time, requests
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify
+from ticai import TiCaiManager
 
 app = Flask(__name__)
 
@@ -163,6 +164,7 @@ class DataManager:
         t = threading.Thread(target=loop, daemon=True); t.start(); self.fetch_all()
 
 data_manager = DataManager()
+ticai = TiCaiManager()
 
 # ==================== 预测引擎 ====================
 def predict_with_reason(home, away):
@@ -435,6 +437,15 @@ def _init_data():
 @app.before_request
 def _lazy_init():
     _init_data()
+
+@app.route('/api/ticai/schedule')
+def api_ticai_schedule():
+    return jsonify({"total": len(ticai.get_schedule()), "matches": ticai.get_schedule()})
+
+@app.route('/api/ticai/fetch')
+def api_ticai_fetch():
+    return jsonify({"status": "ok", "fetched": ticai.fetch_live()})
+
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8000))

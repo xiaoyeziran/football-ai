@@ -97,7 +97,7 @@ select,input{background:#0f172a;border:1px solid #1e293b;color:#e0e6ed;padding:1
 <script>
 var MATCHES=[];
 function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.querySelectorAll('.nav a').forEach(function(a){a.classList.remove('active')});document.getElementById('p-'+id).classList.add('active');document.getElementById('n-'+id).classList.add('active');}
-function matchRow(m,showPred){var sc=m.status!=='scheduled'?'<span class="score">'+m.home_score+':'+m.away_score+'</span>':'<span style="color:#475569;margin:0 12px">VS</span>';var st=m.status==='live'?'<span class="badge badge-live">● 进行中</span>':m.status==='finished'?'<span class="badge badge-done">已结束</span>':'<span class="badge badge-soon">未开始</span>';var predHtml='';if(showPred&&m.prediction){var p=m.prediction;predHtml='<span style="color:#a78bfa;font-size:11px;margin-left:8px">预测: '+p.recommend+'('+((p.recommend_prob||0)*100).toFixed(0)+'%) 大'+(p.over25>0.5?'大':'小')+'2.5 '+p.top_score+'</span>';}return '<div class="row"><span style="color:'+m.home_color+';font-weight:600">'+m.home+'</span>'+sc+'<span style="color:'+m.away_color+';font-weight:600">'+m.away+'</span>'+predHtml+'<span style="flex:1"></span><span style="color:#64748b;font-size:11px">'+m.league+' '+m.date+'</span>'+st+'</div>';}
+function matchRow(m,showPred){var sc=m.status!=='scheduled'?'<span class="score">'+m.home_score+':'+m.away_score+'</span>':'<span style="color:#475569;margin:0 12px">VS</span>';var st=m.status==='live'?'<span class="badge badge-live">● 进行中</span>':m.status==='finished'?'<span class="badge badge-done">已结束</span>':'<span class="badge badge-soon">未开始</span>';var predHtml='';if(showPred&&m.prediction){var p=m.prediction;predHtml='<span style="color:#a78bfa;font-size:11px;margin-left:8px">预测: '+p.recommend+'('+((p.recommend_prob||0)*100).toFixed(0)+') 大'+(p.over25>0.5?'大':'小')+'2.5 '+p.top_score+'</span>';}return '<div class="row"><span style="color:'+m.home_color+';font-weight:600">'+m.home+'</span>'+sc+'<span style="color:'+m.away_color+';font-weight:600">'+m.away+'</span>'+predHtml+'<span style="flex:1"></span><span style="color:#64748b;font-size:11px">'+m.league+' '+m.date+'</span>'+st+'</div>';}
 function renderAll(){
 var s='<div class="stat"><div class="val">'+MATCHES.length+'</div><div class="lbl">总比赛</div></div>';
 s+='<div class="stat"><div class="val" style="color:#f87171">'+MATCHES.filter(function(m){return m.status==='live'}).length+'</div><div class="lbl">进行中</div></div>';
@@ -108,8 +108,8 @@ document.getElementById('home-stats').innerHTML=s;
 var next=MATCHES.find(function(m){return m.status==='scheduled'})||MATCHES.find(function(m){return m.status==='live'})||MATCHES[0];
 if(next&&next.prediction){var p=next.prediction;document.getElementById('next-match').innerHTML=
 '<div style="text-align:center;padding:16px;background:#0f172a;border-radius:10px;margin-bottom:16px"><span style="color:'+next.home_color+';font-size:22px;font-weight:700">'+next.home+'</span><span style="color:#475569;margin:0 16px">VS</span><span style="color:'+next.away_color+';font-size:22px;font-weight:700">'+next.away+'</span><p style="color:#64748b;font-size:12px;margin-top:8px">'+next.league+' · '+next.date+'</p></div>'+
-'<div class="grid3"><div class="stat"><div class="val" style="color:#3b82f6">'+(p.prob_home*100).toFixed(0)+'%</div><div class="lbl">主胜</div></div><div class="stat"><div class="val" style="color:#fbbf24">'+(p.prob_draw*100).toFixed(0)+'%</div><div class="lbl">平局</div></div><div class="stat"><div class="val" style="color:#ef4444">'+(p.prob_away*100).toFixed(0)+'%</div><div class="lbl">客胜</div></div></div>'+
-'<div class="grid3" style="margin-top:12px"><div class="stat"><div class="val" style="color:#34d399">'+(p.over25*100).toFixed(0)+'%</div><div class="lbl">大2.5</div></div><div class="stat"><div class="val" style="color:#f87171">'+((1-p.over25)*100).toFixed(0)+'%</div><div class="lbl">小2.5</div></div><div class="stat"><div class="val" style="color:#a78bfa">'+p.top_score+'</div><div class="lbl">预测比分</div></div></div>'+
+'<div class="grid3"><div class="stat"><div class="val" style="color:#3b82f6">'+(p.prob_home*100).toFixed(0)+'</div><div class="lbl">主胜</div></div><div class="stat"><div class="val" style="color:#fbbf24">'+(p.prob_draw*100).toFixed(0)+'</div><div class="lbl">平局</div></div><div class="stat"><div class="val" style="color:#ef4444">'+(p.prob_away*100).toFixed(0)+'</div><div class="lbl">客胜</div></div></div>'+
+'<div class="grid3" style="margin-top:12px"><div class="stat"><div class="val" style="color:#34d399">'+(p.over25*100).toFixed(0)+'</div><div class="lbl">大2.5</div></div><div class="stat"><div class="val" style="color:#f87171">'+((1-p.over25)*100).toFixed(0)+'</div><div class="lbl">小2.5</div></div><div class="stat"><div class="val" style="color:#a78bfa">'+p.top_score+'</div><div class="lbl">预测比分</div></div></div>'+
 '<div style="margin-top:12px;padding:12px;background:#0a0e17;border-radius:8px;font-size:12px;color:#94a3b8;line-height:1.8"><b style="color:#a78bfa">💡 预测理由：</b>'+p.recommend_reason+'</div>';}
 // 近期比赛+预测
 var recent=MATCHES.slice(0,8);
@@ -131,16 +131,16 @@ var h='<div class="grid2" style="margin-top:16px">';
 h+='<div class="card"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">🎯 胜负预测</h3>';
 h+='<div style="text-align:center;padding:16px;background:#0f172a;border-radius:10px;margin-bottom:12px"><span style="color:'+m.home_color+';font-size:18px;font-weight:700">'+m.home+'</span><span style="color:#475569;margin:0 16px">VS</span><span style="color:'+m.away_color+';font-size:18px;font-weight:700">'+m.away+'</span></div>';
 [['主胜',d.prob_home,'#3b82f6'],['平局',d.prob_draw,'#fbbf24'],['客胜',d.prob_away,'#ef4444']].forEach(function(p){
-h+='<div class="bar-row"><span class="lbl">'+p[0]+'</span><div class="bar-bg"><div class="bar-fill" style="width:'+(p[1]*100)+'%;background:'+p[2]+'">'+(p[1]*100).toFixed(1)+'%</div></div><span class="pct" style="color:'+p[2]+'">'+(p[1]*100).toFixed(1)+'%</span></div>';});
+h+='<div class="bar-row"><span class="lbl">'+p[0]+'</span><div class="bar-bg"><div class="bar-fill" style="width:'+(p[1]*100)+'%;background:'+p[2]+'">'+(p[1]*100).toFixed(1)+'</div></div><span class="pct" style="color:'+p[2]+'">'+(p[1]*100).toFixed(1)+'</span></div>';});
 h+='<div style="margin-top:12px;padding:12px;background:#0a0e17;border-radius:8px;font-size:12px;color:#94a3b8;line-height:1.8"><b style="color:#a78bfa">💡 为什么这么预测：</b><br>'+d.reasons.recommend_reason+'</div>';
-h+='<p style="color:#475569;font-size:11px;margin-top:8px">置信度: '+(d.confidence*100).toFixed(0)+'% · xG: '+d.xg_home+'-'+d.xg_away+'</p></div>';
+h+='<p style="color:#475569;font-size:11px;margin-top:8px">置信度: '+(d.confidence*100).toFixed(0)+' · xG: '+d.xg_home+'-'+d.xg_away+'</p></div>';
 h+='<div class="card"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">📊 比分概率</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';
-d.scores.slice(0,8).forEach(function(s,i){h+='<div style="background:#0f172a;border-radius:6px;padding:10px 4px;text-align:center;'+(i<3?'border:1px solid #22d3ee':'')+'"><div style="font-size:14px;font-weight:700;color:'+(i<3?'#22d3ee':'#e0e6ed')+'">'+s.score+'</div><div style="font-size:10px;color:#64748b">'+(s.prob*100).toFixed(0)+'%</div></div>';});
+d.scores.slice(0,8).forEach(function(s,i){h+='<div style="background:#0f172a;border-radius:6px;padding:10px 4px;text-align:center;'+(i<3?'border:1px solid #22d3ee':'')+'"><div style="font-size:14px;font-weight:700;color:'+(i<3?'#22d3ee':'#e0e6ed')+'">'+s.score+'</div><div style="font-size:10px;color:#64748b">'+(s.prob*100).toFixed(0)+'</div></div>';});
 h+='<div style="margin-top:12px;padding:12px;background:#0a0e17;border-radius:8px;font-size:12px;color:#94a3b8;line-height:1.8"><b style="color:#a78bfa">💡 比分理由：</b><br>'+d.reasons.score_reason+'</div>';
 h+='</div></div></div>';
 h+='<div class="card"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">📈 进球预测</h3><div class="grid3">';
-h+='<div class="stat"><div class="val" style="color:#34d399">'+(d.over25*100).toFixed(1)+'%</div><div class="lbl">大2.5</div></div>';
-h+='<div class="stat"><div class="val" style="color:#f87171">'+((1-d.over25)*100).toFixed(1)+'%</div><div class="lbl">小2.5</div></div>';
+h+='<div class="stat"><div class="val" style="color:#34d399">'+(d.over25*100).toFixed(1)+'</div><div class="lbl">大2.5</div></div>';
+h+='<div class="stat"><div class="val" style="color:#f87171">'+((1-d.over25)*100).toFixed(1)+'</div><div class="lbl">小2.5</div></div>';
 h+='<div class="stat"><div class="val" style="color:#22d3ee">'+(d.btts*100).toFixed(1)+'%</div><div class="lbl">BTTS</div></div>';
 h+='<div style="grid-column:1/-1;margin-top:12px;padding:12px;background:#0a0e17;border-radius:8px;font-size:12px;color:#94a3b8;line-height:1.8"><b style="color:#a78bfa">💡 大小球理由：</b><br>'+d.reasons.over25_reason+'</div></div></div>';
 document.getElementById('pred-result').innerHTML=h;});}
@@ -167,10 +167,45 @@ function placeBet(){var mid=document.getElementById('sel-sim-match').value;var t
 fetch('/api/bet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({match_id:mid,type:type,selection:sel,odds:odds,amount:amount})}).then(function(r){return r.json();}).then(function(d){alert(d.message);if(d.success)refreshSim();});}
 function settleBets(){fetch('/api/settle',{method:'POST'}).then(function(r){return r.json();}).then(function(d){if(d.settled&&d.settled.length)d.settled.forEach(function(m){alert(m);});refreshSim();});}
 function refreshSim(){fetch('/api/sim').then(function(r){return r.json();}).then(function(d){
-document.getElementById('sim-stats').innerHTML='<div class="stat"><div class="val" style="color:#22d3ee">¥'+d.balance+'</div><div class="lbl">余额</div></div><div class="stat"><div class="val" style="color:#34d399">'+d.win_rate+'%</div><div class="lbl">命中率</div></div><div class="stat"><div class="val" style="color:#fbbf24">'+d.total+'</div><div class="lbl">总注数</div></div><div class="stat"><div class="val" style="color:#a78bfa">'+d.pending+'</div><div class="lbl">待结算</div></div>';
+document.getElementById('sim-stats').innerHTML='<div class="stat"><div class="val" style="color:#22d3ee">¥'+d.balance+'</div><div class="lbl">余额</div></div><div class="stat"><div class="val" style="color:#34d399">'+d.win_rate+'</div><div class="lbl">命中率</div></div><div class="stat"><div class="val" style="color:#fbbf24">'+d.total+'</div><div class="lbl">总注数</div></div><div class="stat"><div class="val" style="color:#a78bfa">'+d.pending+'</div><div class="lbl">待结算</div></div>';
 var h='';if(!d.bets.length)h='<p style="color:#475569;font-size:12px;text-align:center;padding:20px">暂无投注</p>';
 else d.bets.slice().reverse().forEach(function(b){var cls=b.status==='won'?'badge-done':b.status==='lost'?'badge-live':'badge-soon';var icon=b.status==='won'?'✅':b.status==='lost'?'❌':'⏳';h+='<div class="row" style="font-size:12px"><span>'+icon+'</span><span>'+b.home+' vs '+b.away+'</span><span style="color:#64748b">'+b.type+' '+b.selection+' @'+b.odds+'</span><span>¥'+b.amount+'</span><span class="badge '+cls+'">'+(b.status==='won'?'赢得¥'+b.potential:b.status==='lost'?'亏损':'待结算')+'</span></div>';});
 document.getElementById('bet-history').innerHTML=h;});}
 loadData();refreshSim();
 setInterval(loadData,300000);setInterval(refreshSim,60000);
-</script></body></html>
+
+async function loadTiCai(){
+  try{
+    var r=await fetch("/api/ticai/schedule");var d=await r.json();var matches=d.matches||[];
+    var h="";
+    for(var i=0;i<matches.length;i++){
+      var m=matches[i];
+      var hc=m.handicap===0?"平手":(m.handicap<0?"让"+"让"+"让".replace(/让/,"让"+(-m.handicap)+"球"):"受"+m.handicap+"球");
+      h+='<tr style="border-bottom:1px solid #1e293b"><td style="padding:8px;font-family:monospace;font-size:11px;color:#94a3b8">'+esc(m.match_id.slice(-6))+'</td>';
+      h+='<td style="padding:8px;color:#94a3b8;font-size:12px">'+esc(m.league)+'</td>';
+      h+='<td style="padding:8px"><b>'+esc(m.home)+'</b> <span style="color:#fbbf24">vs</span> <b>'+esc(m.away)+'</b></td>';
+      h+='<td style="padding:8px;font-size:12px;color:#cbd5e1">'+esc(m.kickoff)+'</td>';
+      h+='<td style="text-align:center;padding:8px;font-size:12px;color:#a78bfa">'+hc+'</td>';
+      h+='<td style="text-align:center;padding:8px;font-weight:700;color:#34d399">'+(m.sp_win||"-")+'</td>';
+      h+='<td style="text-align:center;padding:8px;font-weight:700;color:#fbbf24">'+(m.sp_draw||"-")+'</td>';
+      h+='<td style="text-align:center;padding:8px;font-weight:700;color:#f87171">'+(m.sp_lose||"-")+'</td></tr>';
+    }
+    document.getElementById("ticaiTableBody").innerHTML=h||'<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8">暂无数据</td></tr>';
+  }catch(e){document.getElementById("ticaiTableBody").innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:#f87171">加载失败</td></tr>';}
+}
+function esc(s){if(!s)return"";var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+
+</script>
+<div id="tab-ticai" class="tab" style="display:none">
+<div style="max-width:1200px;margin:0 auto">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+<h2 style="font-size:20px;color:#e2e8f0">🇨🇳 中国体彩竞彩足球赛程</h2>
+<button class="btn" onclick="loadTiCai()" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px">🔄 刷新赛程</button>
+</div>
+<div class="card" style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:13px;color:#cbd5e1"><thead>
+<tr style="border-bottom:2px solid #1e293b"><th style="text-align:left;padding:10px 8px;color:#94a3b8;font-size:11px">赛事编号</th><th style="text-align:left;padding:10px 8px;color:#94a3b8;font-size:11px">联赛</th><th style="text-align:left;padding:10px 8px;color:#94a3b8;font-size:11px">对阵</th><th style="text-align:left;padding:10px 8px;color:#94a3b8;font-size:11px">开赛时间</th><th style="text-align:center;padding:10px 8px;color:#94a3b8;font-size:11px">让球</th><th style="text-align:center;padding:10px 8px;color:#94a3b8;font-size:11px">胜 SP</th><th style="text-align:center;padding:10px 8px;color:#94a3b8;font-size:11px">平 SP</th><th style="text-align:center;padding:10px 8px;color:#94a3b8;font-size:11px">负 SP</th></tr></thead>
+<tbody id="ticaiTableBody"><tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8">加载中...</td></tr></tbody>
+</table></div></div></div>
+
+</body></html>
