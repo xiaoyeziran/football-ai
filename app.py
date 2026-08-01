@@ -1,5 +1,5 @@
 """Football AI Analyzer - v5.0 Flask Edition (Render/Koyeb ready)"""
-import json, random, math, hashlib, os, threading, time, requests
+import json, random, math, hashlib, os, threading, time, requests, secrets
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify
 from ticai import TiCaiManager
@@ -165,6 +165,99 @@ class DataManager:
 
 data_manager = DataManager()
 ticai = TiCaiManager()
+
+
+
+# ==================== 管理后台 ====================
+class AdminManager:
+    def __init__(self):
+        self.sessions = {}
+        self.overrides = []
+        self.pw_hash = hashlib.sha256(b"football2024").hexdigest()
+
+    def login(self, pw):
+        if hashlib.sha256(pw.encode()).hexdigest() != self.pw_hash:
+            return None
+        token = secrets.token_hex(32)
+        self.sessions[token] = time.time() + 86400
+        return {"token": token, "expires_in_hours": 24}
+
+    def validate(self, token):
+        self.sessions = {k:v for k,v in self.sessions.items() if v > time.time()}
+        return token.strip() if token.strip() in self.sessions else None
+
+    def logout(self, token):
+        self.sessions.pop(token.strip(), None)
+
+    def change_pw(self, old, new):
+        if hashlib.sha256(old.encode()).hexdigest() != self.pw_hash:
+            return False
+        if len(new) < 6:
+            return False
+        self.pw_hash = hashlib.sha256(new.encode()).hexdigest()
+        self.sessions.clear()
+        return True
+
+    def list_overrides(self):
+        return self.overrides
+
+    def create(self, mid, home, away, fields, note=""):
+        for ov in self.overrides:
+            if ov["mid"] == mid:
+                ov["fields"] = fields
+                ov["note"] = note
+                ov["updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                ov["enabled"] = True
+                return ov
+        ov = {
+            "id": secrets.token_hex(6),
+            "mid": mid, "home": home, "away": away,
+            "fields": fields, "note": note,
+            "enabled": True,
+            "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        self.overrides.append(ov)
+        return ov
+
+    def update(self, oid, **kw):
+        for ov in self.overrides:
+            if ov["id"] == oid:
+                for k in ["fields", "note", "enabled"]:
+                    if k in kw:
+                        ov[k] = kw[k]
+                ov["updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                return ov
+        return None
+
+    def delete(self, oid):
+        before = len(self.overrides)
+        self.overrides = [o for o in self.overrides if o["id"] != oid]
+        return len(self.overrides) != before
+
+    def apply(self, match_id, prediction):
+        for ov in self.overrides:
+            if str(ov.get("mid")) == str(match_id) and ov.get("enabled"):
+                result = dict(prediction)
+                result["admin_override"] = True
+                result["admin_note"] = ov.get("note", "")
+                for k, v in ov.get("fields", {}).items():
+                    result[k] = v
+                return result
+        return prediction
+
+admin_mgr = AdminManager()
+
+# Token extractor
+def _get_token():
+    t = request.headers.get("Authorization", "")
+    return t.replace("*** ", "").strip()
+
+# Helper: serve admin HTML
+def _admin_html():
+    p = os.path.join(os.path.dirname(__file__), "admin.html")
+    with open(p, "r", encoding="utf-8") as f:
+        return f.read()
 
 # ==================== 预测引擎 ====================
 def predict_with_reason(home, away, sp_win=None, sp_draw=None, sp_lose=None):
@@ -390,6 +483,7 @@ def api_matches():
     
     if ticai_matches:
         for tm in ticai_matches[:60]:
+            mid = tm.get("match_id", "")
             home = tm.get("home", "")
             away = tm.get("away", "")
             league = tm.get("league", "")
@@ -506,6 +600,80 @@ def api_ticai_schedule():
 @app.route('/api/ticai/fetch')
 def api_ticai_fetch():
     return jsonify({"status": "ok", "fetched": ticai.fetch_live()})
+
+
+@app.route("/admin")
+def admin_page():
+    return app.response_class(_admin_html(), mimetype="text/html; charset=utf-8")
+
+@app.route("/api/admin/login", methods=["POST"])
+def api_admin_login():
+    d = request.get_json(force=True) or {}
+    r = admin_mgr.login(d.get("password", ""))
+    return jsonify({"status": "ok", **r}) if r else (jsonify({"status": "error", "message": "密码错误"}), 401)
+
+@app.route("/api/admin/logout", methods=["POST"])
+def api_admin_logout():
+    admin_mgr.logout(_get_token())
+    return jsonify({"status": "ok"})
+
+@app.route("/api/admin/validate")
+def api_admin_validate():
+    return jsonify({"valid": bool(admin_mgr.validate(_get_token()))})
+
+@app.route("/api/admin/change-password", methods=["POST"])
+def api_admin_change_pw():
+    if not admin_mgr.validate(_get_token()):
+        return jsonify({"error": "未授权"}), 401
+    d = request.get_json(force=True) or {}
+    if admin_mgr.change_pw(d.get("old", ""), d.get("new", "")):
+        return jsonify({"status": "ok", "message": "密码已修改，请重新登录"})
+    return jsonify({"status": "error", "message": "原密码错误或新密码太短"}), 400
+
+@app.route("/api/admin/overrides")
+def api_admin_overrides():
+    if not admin_mgr.validate(_get_token()):
+        return jsonify({"error": "未授权"}), 401
+    return jsonify({"overrides": admin_mgr.list_overrides(), "total": len(admin_mgr.list_overrides())})
+
+@app.route("/api/admin/overrides", methods=["POST"])
+def api_admin_create():
+    if not admin_mgr.validate(_get_token()):
+        return jsonify({"error": "未授权"}), 401
+    d = request.get_json(force=True) or {}
+    ov = admin_mgr.create(
+        d.get("mid", ""), d.get("home", ""), d.get("away", ""),
+        d.get("fields", {}), d.get("note", "")
+    )
+    return jsonify({"status": "ok", "override": ov})
+
+@app.route("/api/admin/overrides/<oid>", methods=["PATCH"])
+def api_admin_update(oid):
+    if not admin_mgr.validate(_get_token()):
+        return jsonify({"error": "未授权"}), 401
+    d = request.get_json(force=True) or {}
+    ov = admin_mgr.update(oid, **d)
+    return jsonify({"status": "ok", "override": ov}) if ov else (jsonify({"error": "未找到"}), 404)
+
+@app.route("/api/admin/overrides/<oid>", methods=["DELETE"])
+def api_admin_delete(oid):
+    if not admin_mgr.validate(_get_token()):
+        return jsonify({"error": "未授权"}), 401
+    return jsonify({"status": "ok"}) if admin_mgr.delete(oid) else (jsonify({"error": "未找到"}), 404)
+
+@app.route("/api/admin/matches")
+def api_admin_matches():
+    if not admin_mgr.validate(_get_token()):
+        return jsonify({"error": "未授权"}), 401
+    ms = []
+    for tm in ticai.get_schedule()[:60]:
+        ms.append({
+            "id": tm.get("match_id",""), "home": tm.get("home",""), "away": tm.get("away",""),
+            "league": tm.get("league",""), "kickoff": tm.get("kickoff",""),
+            "handicap": tm.get("handicap",0),
+            "sp_win": tm.get("sp_win"), "sp_draw": tm.get("sp_draw"), "sp_lose": tm.get("sp_lose"),
+        })
+    return jsonify({"matches": ms})
 
 
 if __name__ == '__main__':

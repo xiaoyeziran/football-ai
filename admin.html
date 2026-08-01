@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Football AI · 管理后台</title>
+<style>
+:root{--bg:#080d16;--bg2:#0d1421;--bg3:#0f1826;--bd:#1a2740;--tx:#e2e8f0;--muted:#5c6e8a;--accent:#3b82f6;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--font:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:var(--font);min-height:100vh}
+.login-box{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:40px;width:100%;max-width:400px;text-align:center}
+.login-card h2{font-size:20px;margin-bottom:4px}
+.login-card .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.login-err{background:rgba(239,68,68,0.12);color:var(--red);padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;display:none}
+.login-err.show{display:block}
+.admin-wrap{display:none}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.topbar h2{font-size:16px}
+.main{padding:24px;max-width:1200px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:16px}
+.stat .lbl{font-size:11px;color:var(--muted)}
+.stat .val{font-size:28px;font-weight:800}
+.panel{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-bottom:16px}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.panel-h b{font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--bd);color:var(--muted);font-size:11px}
+td{padding:8px;border-bottom:1px solid rgba(26,39,64,0.5);font-size:12px}
+tr:hover td{background:rgba(59,130,246,0.04)}
+.btn{background:var(--bg3);border:1px solid var(--bd);color:var(--tx);padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:var(--font)}
+.btn:hover{background:#1e293b}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#2563eb}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.sm{padding:3px 8px;font-size:11px}
+.inp{background:var(--bg3);border:1px solid var(--bd);color:var(--tx);padding:8px 12px;border-radius:6px;font-size:13px;font-family:var(--font);width:100%}
+.inp:focus{outline:none;border-color:var(--accent)}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.fg-row{display:flex;gap:10px;align-items:flex-end}
+.fg-row .fg{flex:1;min-width:80px;margin-bottom:0}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.badge.on{background:rgba(16,185,129,0.12);color:var(--green)}
+.badge.off{background:rgba(239,68,68,0.12);color:var(--red)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;width:100%;max-width:550px;max-height:90vh;overflow-y:auto;padding:24px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+.modal-close:hover{color:var(--tx)}
+.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:12px 16px;border-radius:8px;font-size:13px;animation:in .25s}
+.toast.ok{background:#065f46;color:#6ee7b7;border:1px solid #059669}
+.toast.err{background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626}
+@keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;translateX(0)}}
+.ov-tag{display:inline-block;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:600;background:rgba(139,92,246,0.15);color:#a78bfa;margin:1px}
+</style></head><body>
+<div class="login-box" id="loginScreen">
+<div class="login-card"><h2>Football AI 管理后台</h2><div class="sub">修改比赛预测结果</div>
+<div class="login-err" id="loginErr">密码错误</div>
+<div class="fg"><label>管理员密码</label><input id="loginPwd" class="inp" type="password" placeholder="输入密码" onkeydown="if(event.keyCode===13)doLogin()"></div>
+<button class="btn primary" onclick="doLogin()" style="width:100%;margin-top:8px">登录</button>
+<div style="margin-top:14px;font-size:11px;color:var(--muted)">默认密码: football2024</div></div></div>
+
+<div class="admin-wrap" id="adminWrap">
+<div class="topbar"><h2>Football AI 管理后台</h2><div style="display:flex;gap:8px"><button class="btn sm" onclick="showPwd()">改密码</button><button class="btn sm danger" onclick="doLogout()">退出</button></div></div>
+<div class="main">
+<div class="stats"><div class="stat"><div class="lbl">体彩赛事</div><div class="val" id="sMatches">0</div></div><div class="stat"><div class="lbl">覆盖规则</div><div class="val" id="sOverrides">0</div></div><div class="stat"><div class="lbl">已启用</div><div class="val" style="color:var(--green)" id="sEnabled">0</div></div></div>
+<div class="panel"><div class="panel-h"><b>体彩赛事列表</b><button class="btn sm" onclick="loadAll()">刷新</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>联赛</th><th>对阵</th><th>时间</th><th>SP</th><th>让球</th><th>覆盖</th><th>操作</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+<div class="panel"><div class="panel-h"><b>已覆盖规则</b></div>
+<div style="overflow-x:auto"><table><thead><tr><th>对阵</th><th>覆盖字段</th><th>备注</th><th>状态</th><th>操作</th></tr></thead><tbody id="overridesTable"></tbody></table></div></div>
+</div></div>
+
+<div class="modal-bg" id="editModal" style="display:none"><div class="modal">
+<div class="modal-h"><b id="modalTitle">编辑</b><button class="modal-close" onclick="document.getElementById('editModal').style.display='none';EDIT_MID=null">?</button></div>
+<div id="editForm"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)">
+<button class="btn" onclick="document.getElementById('editModal').style.display='none';EDIT_MID=null">取消</button>
+<button class="btn primary" onclick="saveOverride()">保存</button></div></div></div>
+
+<div class="modal-bg" id="pwdModal" style="display:none"><div class="modal" style="max-width:380px">
+<div class="modal-h"><b>修改密码</b><button class="modal-close" onclick="document.getElementById('pwdModal').style.display='none'">?</button></div>
+<div class="fg"><label>原密码</label><input id="pwdOld" class="inp" type="password"></div>
+<div class="fg"><label>新密码</label><input id="pwdNew" class="inp" type="password" placeholder="至少6位"></div>
+<div class="fg"><label>确认</label><input id="pwdNew2" class="inp" type="password"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="document.getElementById('pwdModal').style.display='none'">取消</button><button class="btn primary" onclick="changePwd()">确认</button></div></div></div>
+
+<script>
+var TOKEN=localStorage.getItem("fa_token")||"",MATCHES=[],OVERRIDES=[],EDIT_MID=null;
+if(TOKEN)validateAndEnter();
+async function validateAndEnter(){try{var r=await fetch("/api/admin/validate",{headers:{Authorization:TOKEN}});if((await r.json()).valid){enter();return}}catch(e){}TOKEN="";localStorage.removeItem("fa_token");document.getElementById("loginScreen").style.display="flex"}
+async function doLogin(){var p=document.getElementById("loginPwd").value;if(!p)return;try{var r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:p})});var d=await r.json();if(d.status==="ok"){TOKEN=***localStorage.setItem("fa_token",TOKEN);enter()}else{document.getElementById("loginErr").classList.add("show")}}catch(e){document.getElementById("loginErr").textContent="无法连接";document.getElementById("loginErr").classList.add("show")}}
+function enter(){document.getElementById("loginScreen").style.display="none";document.getElementById("adminWrap").style.display="block";loadAll()}
+function doLogout(){fetch("/api/admin/logout",{method:"POST",headers:{Authorization:TOKEN}}).catch(function(){});TOKEN="";localStorage.removeItem("fa_token");document.getElementById("loginScreen").style.display="flex";document.getElementById("adminWrap").style.display="none"}
+function toast(m,t){t=t||"ok";var el=document.createElement("div");el.className="toast "+t;el.textContent=m;document.body.appendChild(el);setTimeout(function(){el.remove()},2500)}
+var api=function(url,method,body){var o={method:method||"GET",headers:{}};if(TOKEN)o.headers.Authorization=TOKEN;if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}return fetch(url,o).then(function(r){if(r.status===401){doLogout();throw new Error("expired")}return r.json()})}
+async function loadAll(){
+  document.getElementById("tbody").innerHTML='<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">加载中...</td></tr>';
+  try{var d=await api("/api/admin/matches");MATCHES=d.matches||[];d=await api("/api/admin/overrides");OVERRIDES=d.overrides||[];renderMatches();renderOverrides();document.getElementById("sMatches").textContent=MATCHES.length;document.getElementById("sOverrides").textContent=OVERRIDES.length;document.getElementById("sEnabled").textContent=OVERRIDES.filter(function(o){return o.enabled}).length}catch(e){}
+}
+function renderMatches(){var h="";for(var i=0;i<Math.min(MATCHES.length,40);i++){var m=MATCHES[i];var ov=OVERRIDES.find(function(o){return String(o.mid)===String(m.id)&&o.enabled});h+='<tr><td>'+esc(m.league)+'</td><td><b>'+esc(m.home)+'</b> vs <b>'+esc(m.away)+'</b></td><td style="font-size:11px;color:var(--muted)">'+esc(m.kickoff)+'</td><td style="font-family:monospace;font-size:11px">'+(m.sp_win||"-")+'/'+(m.sp_draw||"-")+'/'+(m.sp_lose||"-")+'</td><td style="font-size:11px">'+(m.handicap||0)+'</td><td>'+(ov?'<span class="badge on">已覆盖</span>':'<span class="badge off">未覆盖</span>')+'</td><td><button class="btn sm primary" onclick="editMatch(\''+m.id+'\')">修改</button></td></tr>'}document.getElementById("tbody").innerHTML=h||'<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">无数据</td></tr>'}
+function renderOverrides(){var h="";var fk={prob_home:"主胜",prob_draw:"平局",prob_away:"客胜",over25:"大2.5",btts:"BTTS",top_score:"比分"};for(var i=0;i<OVERRIDES.length;i++){var o=OVERRIDES[i];var tags=[];for(var k in o.fields||{}){var v=o.fields[k];tags.push('<span class="ov-tag">'+(fk[k]||k)+':'+(typeof v==="number"?(v*100).toFixed(0):v)+'</span>')}h+='<tr><td><b>'+esc(o.home)+'</b> vs <b>'+esc(o.away)+'</b></td><td>'+tags.join("")+'</td><td style="font-size:11px;color:var(--muted)">'+esc(o.note||"—")+'</td><td><span class="badge '+(o.enabled?"on":"off")+'" style="cursor:pointer" onclick="toggleOverride(\''+o.id+'\','+!o.enabled+')">'+(o.enabled?"启用":"停用")+'</span></td><td><button class="btn sm" onclick="editExisting(\''+o.id+'\')">编辑</button> <button class="btn sm danger" onclick="deleteOverride(\''+o.id+'\')">删除</button></td></tr>'}document.getElementById("overridesTable").innerHTML=h||'<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">暂无覆盖规则</td></tr>'}
+function editMatch(mid){EDIT_MID=mid;var m=MATCHES.find(function(x){return String(x.id)===String(mid)});var ov=OVERRIDES.find(function(o){return String(o.mid)===String(mid)&&o.enabled});var f=ov?ov.fields:{};document.getElementById("modalTitle").textContent="修改: "+(m?m.home:"?")+" vs "+(m?m.away:"?");var h='<div class="fg-row"><div class="fg"><label>主胜概率 %</label><input id="eph" class="inp" type="number" min="0" max="100" step="0.1" value="'+(f.prob_home!==undefined?(f.prob_home*100).toFixed(1):"")+'"></div><div class="fg"><label>平局概率 %</label><input id="epd" class="inp" type="number" min="0" max="100" step="0.1" value="'+(f.prob_draw!==undefined?(f.prob_draw*100).toFixed(1):"")+'"></div><div class="fg"><label>客胜概率 %</label><input id="epa" class="inp" type="number" min="0" max="100" step="0.1" value="'+(f.prob_away!==undefined?(f.prob_away*100).toFixed(1):"")+'"></div></div>';h+='<div class="fg-row" style="margin-top:12px"><div class="fg"><label>大2.5球概率 %</label><input id="eov" class="inp" type="number" min="0" max="100" step="0.1" value="'+(f.over25!==undefined?(f.over25*100).toFixed(1):"")+'"></div><div class="fg"><label>预测比分</label><input id="esc" class="inp" value="'+(f.top_score||"")+'"></div><div class="fg"><label>备注</label><input id="enote" class="inp" value="'+(ov?ov.note:"")+'"></div></div>';document.getElementById("editForm").innerHTML=h;document.getElementById("editModal").style.display="flex"}
+function editExisting(oid){var ov=OVERRIDES.find(function(o){return o.id===oid});if(ov)editMatch(ov.mid)}
+async function saveOverride(){if(!EDIT_MID)return;var fields={};var vs=[["eph","prob_home",100],["epd","prob_draw",100],["epa","prob_away",100],["eov","over25",100]];for(var i=0;i<vs.length;i++){var el=document.getElementById(vs[i][0]);if(el&&el.value!=="")fields[vs[i][1]]=parseFloat(el.value)/vs[i][2]}var el=document.getElementById("esc");if(el&&el.value.trim())fields.top_score=el.value.trim();el=document.getElementById("enote");var note=el?el.value:"";var m=MATCHES.find(function(x){return String(x.id)===String(EDIT_MID)});try{var r=await api("/api/admin/overrides","POST",{mid:EDIT_MID,home:m?m.home:"",away:m?m.away:"",fields:fields,note:note});if(r.status==="ok"){toast("已保存");loadAll()}}catch(e){toast("保存失败","err")}document.getElementById("editModal").style.display="none";EDIT_MID=null}
+async function deleteOverride(oid){if(!confirm("确定删除？"))return;try{var r=await api("/api/admin/overrides/"+oid,"DELETE");if(r.status==="ok"){toast("已删除");loadAll()}}catch(e){toast("删除失败","err")}}
+async function toggleOverride(oid,enabled){try{await api("/api/admin/overrides/"+oid,"PATCH",{enabled:enabled});loadAll()}catch(e){}}
+function showPwd(){document.getElementById("pwdModal").style.display="flex"}
+async function changePwd(){var o=document.getElementById("pwdOld").value,n=document.getElementById("pwdNew").value,n2=document.getElementById("pwdNew2").value;if(n!==n2){toast("两次密码不一致","err");return}if(n.length<6){toast("至少6位","err");return}try{var r=await api("/api/admin/change-password","POST",{old:o,new:n});if(r.status==="ok"){toast("已修改，请重新登录");setTimeout(doLogout,1500);document.getElementById("pwdModal").style.display="none"}else{toast(r.message,"err")}}catch(e){}}
+function esc(s){if(!s)return"";var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+document.getElementById("editModal").addEventListener("click",function(e){if(e.target===this){document.getElementById("editModal").style.display="none";EDIT_MID=null}});
+document.getElementById("pwdModal").addEventListener("click",function(e){if(e.target===this)document.getElementById("pwdModal").style.display="none"});
+</script></body></html>
