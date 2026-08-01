@@ -1,110 +1,89 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Football AI ¡¤ ¹ÜÀíºóÌ¨</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Football AI ç®¡ç†åå°</title>
 <style>
 :root{--bg:#080d16;--bg2:#0d1421;--bg3:#0f1826;--bd:#1a2740;--tx:#e2e8f0;--muted:#5c6e8a;--accent:#3b82f6;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--font:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif}
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--tx);font-family:var(--font);min-height:100vh}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--tx);font-family:var(--font);min-height:100vh}
 .login-box{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
 .login-card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:40px;width:100%;max-width:400px;text-align:center}
-.login-card h2{font-size:20px;margin-bottom:4px}
-.login-card .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
-.login-err{background:rgba(239,68,68,0.12);color:var(--red);padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;display:none}
+.login-card h2{font-size:20px;margin-bottom:4px}.sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.login-err{background:rgba(239,68,68,.12);color:var(--red);padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;display:none}
 .login-err.show{display:block}
-.admin-wrap{display:none}
-.topbar{background:var(--bg2);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
-.topbar h2{font-size:16px}
-.main{padding:24px;max-width:1200px;margin:0 auto}
+.admin-wrap{display:none}.topbar{background:var(--bg2);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
+.topbar h2{font-size:16px}.main{padding:24px;max-width:1200px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
 .stat{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:16px}
-.stat .lbl{font-size:11px;color:var(--muted)}
-.stat .val{font-size:28px;font-weight:800}
+.stat .lbl{font-size:11px;color:var(--muted)}.stat .val{font-size:28px;font-weight:800}
 .panel{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-bottom:16px}
-.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.panel-h b{font-size:15px}
+.panel-h{display:flex;justify-content:space-between;margin-bottom:16px;font-size:15px;font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--bd);color:var(--muted);font-size:11px}
-td{padding:8px;border-bottom:1px solid rgba(26,39,64,0.5);font-size:12px}
-tr:hover td{background:rgba(59,130,246,0.04)}
+td{padding:8px;border-bottom:1px solid rgba(26,39,64,.5);font-size:12px}tr:hover td{background:rgba(59,130,246,.04)}
 .btn{background:var(--bg3);border:1px solid var(--bd);color:var(--tx);padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:var(--font)}
-.btn:hover{background:#1e293b}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:#2563eb}
-.btn.danger{color:var(--red);border-color:var(--red)}
-.btn.sm{padding:3px 8px;font-size:11px}
+.btn:hover{background:#1e293b}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--red);border-color:var(--red)}.btn.sm{padding:3px 8px;font-size:11px}
 .inp{background:var(--bg3);border:1px solid var(--bd);color:var(--tx);padding:8px 12px;border-radius:6px;font-size:13px;font-family:var(--font);width:100%}
-.inp:focus{outline:none;border-color:var(--accent)}
-.fg{margin-bottom:12px}
+.inp:focus{outline:none;border-color:var(--accent)}.fg{margin-bottom:12px}
 .fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
-.fg-row{display:flex;gap:10px;align-items:flex-end}
-.fg-row .fg{flex:1;min-width:80px;margin-bottom:0}
+.fg-row{display:flex;gap:10px;align-items:flex-end}.fg-row .fg{flex:1;min-width:80px;margin-bottom:0}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
-.badge.on{background:rgba(16,185,129,0.12);color:var(--green)}
-.badge.off{background:rgba(239,68,68,0.12);color:var(--red)}
+.badge.on{background:rgba(16,185,129,.12);color:var(--green)}.badge.off{background:rgba(239,68,68,.12);color:var(--red)}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;width:100%;max-width:550px;max-height:90vh;overflow-y:auto;padding:24px}
 .modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
-.modal-close:hover{color:var(--tx)}
-.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:12px 16px;border-radius:8px;font-size:13px;animation:in .25s}
-.toast.ok{background:#065f46;color:#6ee7b7;border:1px solid #059669}
-.toast.err{background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626}
-@keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;translateX(0)}}
-.ov-tag{display:inline-block;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:600;background:rgba(139,92,246,0.15);color:#a78bfa;margin:1px}
+.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:12px 16px;border-radius:8px;font-size:13px}
+.toast.ok{background:#065f46;color:#6ee7b7;border:1px solid #059669}.toast.err{background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626}
+.ov-tag{display:inline-block;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:600;background:rgba(139,92,246,.15);color:#a78bfa;margin:1px}
 </style></head><body>
 <div class="login-box" id="loginScreen">
-<div class="login-card"><h2>Football AI ¹ÜÀíºóÌ¨</h2><div class="sub">ĞŞ¸Ä±ÈÈüÔ¤²â½á¹û</div>
-<div class="login-err" id="loginErr">ÃÜÂë´íÎó</div>
-<div class="fg"><label>¹ÜÀíÔ±ÃÜÂë</label><input id="loginPwd" class="inp" type="password" placeholder="ÊäÈëÃÜÂë" onkeydown="if(event.keyCode===13)doLogin()"></div>
-<button class="btn primary" onclick="doLogin()" style="width:100%;margin-top:8px">µÇÂ¼</button>
-<div style="margin-top:14px;font-size:11px;color:var(--muted)">Ä¬ÈÏÃÜÂë: football2024</div></div></div>
+<div class="login-card"><h2>Football AI ç®¡ç†åå°</h2><div class="sub">ä¿®æ”¹æ¯”èµ›é¢„æµ‹ç»“æœ</div>
+<div class="login-err" id="loginErr">å¯†ç é”™è¯¯</div>
+<div class="fg"><label>ç®¡ç†å‘˜å¯†ç </label><input id="loginPwd" class="inp" type="password" placeholder="è¾“å…¥å¯†ç "></div>
+<button class="btn primary" onclick="doLogin()" style="width:100%;margin-top:8px">ç™»å½•</button>
+<div style="margin-top:14px;font-size:11px;color:var(--muted)">é»˜è®¤å¯†ç : football2024</div></div></div>
 
 <div class="admin-wrap" id="adminWrap">
-<div class="topbar"><h2>Football AI ¹ÜÀíºóÌ¨</h2><div style="display:flex;gap:8px"><button class="btn sm" onclick="showPwd()">¸ÄÃÜÂë</button><button class="btn sm danger" onclick="doLogout()">ÍË³ö</button></div></div>
+<div class="topbar"><h2>Football AI ç®¡ç†åå°</h2><div><button class="btn sm" onclick="showPwd()">æ”¹å¯†ç </button> <button class="btn sm danger" onclick="doLogout()">é€€å‡º</button></div></div>
 <div class="main">
-<div class="stats"><div class="stat"><div class="lbl">Ìå²ÊÈüÊÂ</div><div class="val" id="sMatches">0</div></div><div class="stat"><div class="lbl">¸²¸Ç¹æÔò</div><div class="val" id="sOverrides">0</div></div><div class="stat"><div class="lbl">ÒÑÆôÓÃ</div><div class="val" style="color:var(--green)" id="sEnabled">0</div></div></div>
-<div class="panel"><div class="panel-h"><b>Ìå²ÊÈüÊÂÁĞ±í</b><button class="btn sm" onclick="loadAll()">Ë¢ĞÂ</button></div>
-<div style="overflow-x:auto"><table><thead><tr><th>ÁªÈü</th><th>¶ÔÕó</th><th>Ê±¼ä</th><th>SP</th><th>ÈÃÇò</th><th>¸²¸Ç</th><th>²Ù×÷</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
-<div class="panel"><div class="panel-h"><b>ÒÑ¸²¸Ç¹æÔò</b></div>
-<div style="overflow-x:auto"><table><thead><tr><th>¶ÔÕó</th><th>¸²¸Ç×Ö¶Î</th><th>±¸×¢</th><th>×´Ì¬</th><th>²Ù×÷</th></tr></thead><tbody id="overridesTable"></tbody></table></div></div>
+<div class="stats"><div class="stat"><div class="lbl">ä½“å½©èµ›äº‹</div><div class="val" id="sMatches">0</div></div><div class="stat"><div class="lbl">è¦†ç›–è§„åˆ™</div><div class="val" id="sOverrides">0</div></div><div class="stat"><div class="lbl">å·²å¯ç”¨</div><div class="val" style="color:var(--green)" id="sEnabled">0</div></div></div>
+<div class="panel"><div class="panel-h">ä½“å½©èµ›äº‹åˆ—è¡¨<button class="btn sm" onclick="loadAll()" style="float:right">åˆ·æ–°</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>è”èµ›</th><th>å¯¹é˜µ</th><th>æ—¶é—´</th><th>SP</th><th>è®©çƒ</th><th>è¦†ç›–</th><th>æ“ä½œ</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+<div class="panel"><div class="panel-h">å·²è¦†ç›–è§„åˆ™</div>
+<div style="overflow-x:auto"><table><thead><tr><th>å¯¹é˜µ</th><th>è¦†ç›–å­—æ®µ</th><th>å¤‡æ³¨</th><th>çŠ¶æ€</th><th>æ“ä½œ</th></tr></thead><tbody id="overridesTable"></tbody></table></div></div>
 </div></div>
 
 <div class="modal-bg" id="editModal" style="display:none"><div class="modal">
-<div class="modal-h"><b id="modalTitle">±à¼­</b><button class="modal-close" onclick="document.getElementById('editModal').style.display='none';EDIT_MID=null">?</button></div>
+<div class="modal-h"><b id="modalTitle">ç¼–è¾‘</b><button class="modal-close" onclick="closeModal()">X</button></div>
 <div id="editForm"></div>
-<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)">
-<button class="btn" onclick="document.getElementById('editModal').style.display='none';EDIT_MID=null">È¡Ïû</button>
-<button class="btn primary" onclick="saveOverride()">±£´æ</button></div></div></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)"><button class="btn" onclick="closeModal()">å–æ¶ˆ</button><button class="btn primary" onclick="saveOverride()">ä¿å­˜</button></div></div></div>
 
 <div class="modal-bg" id="pwdModal" style="display:none"><div class="modal" style="max-width:380px">
-<div class="modal-h"><b>ĞŞ¸ÄÃÜÂë</b><button class="modal-close" onclick="document.getElementById('pwdModal').style.display='none'">?</button></div>
-<div class="fg"><label>Ô­ÃÜÂë</label><input id="pwdOld" class="inp" type="password"></div>
-<div class="fg"><label>ĞÂÃÜÂë</label><input id="pwdNew" class="inp" type="password" placeholder="ÖÁÉÙ6Î»"></div>
-<div class="fg"><label>È·ÈÏ</label><input id="pwdNew2" class="inp" type="password"></div>
-<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="document.getElementById('pwdModal').style.display='none'">È¡Ïû</button><button class="btn primary" onclick="changePwd()">È·ÈÏ</button></div></div></div>
+<div class="modal-h"><b>ä¿®æ”¹å¯†ç </b><button class="modal-close" onclick="document.getElementById('pwdModal').style.display='none'">X</button></div>
+<div class="fg"><label>åŸå¯†ç </label><input id="pwdOld" class="inp" type="password"></div>
+<div class="fg"><label>æ–°å¯†ç </label><input id="pwdNew" class="inp" type="password" placeholder="è‡³å°‘6ä½"></div>
+<div class="fg"><label>ç¡®è®¤</label><input id="pwdNew2" class="inp" type="password"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="document.getElementById('pwdModal').style.display='none'">å–æ¶ˆ</button><button class="btn primary" onclick="changePwd()">ç¡®è®¤</button></div></div></div>
 
 <script>
 var TOKEN=localStorage.getItem("fa_token")||"",MATCHES=[],OVERRIDES=[],EDIT_MID=null;
 if(TOKEN)validateAndEnter();
 async function validateAndEnter(){try{var r=await fetch("/api/admin/validate",{headers:{Authorization:TOKEN}});if((await r.json()).valid){enter();return}}catch(e){}TOKEN="";localStorage.removeItem("fa_token");document.getElementById("loginScreen").style.display="flex"}
-async function doLogin(){var p=document.getElementById("loginPwd").value;if(!p)return;try{var r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:p})});var d=await r.json();if(d.status==="ok"){TOKEN=***localStorage.setItem("fa_token",TOKEN);enter()}else{document.getElementById("loginErr").classList.add("show")}}catch(e){document.getElementById("loginErr").textContent="ÎŞ·¨Á¬½Ó";document.getElementById("loginErr").classList.add("show")}}
+async function doLogin(){var p=document.getElementById("loginPwd").value;if(!p)return;try{var r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:p})});var d=await r.json();if(d.status==="ok"){TOKEN=***tem("fa_token",TOKEN);enter()}else{document.getElementById("loginErr").classList.add("show")}}catch(e){document.getElementById("loginErr").textContent="æ— æ³•è¿æ¥";document.getElementById("loginErr").classList.add("show")}}
 function enter(){document.getElementById("loginScreen").style.display="none";document.getElementById("adminWrap").style.display="block";loadAll()}
 function doLogout(){fetch("/api/admin/logout",{method:"POST",headers:{Authorization:TOKEN}}).catch(function(){});TOKEN="";localStorage.removeItem("fa_token");document.getElementById("loginScreen").style.display="flex";document.getElementById("adminWrap").style.display="none"}
 function toast(m,t){t=t||"ok";var el=document.createElement("div");el.className="toast "+t;el.textContent=m;document.body.appendChild(el);setTimeout(function(){el.remove()},2500)}
-var api=function(url,method,body){var o={method:method||"GET",headers:{}};if(TOKEN)o.headers.Authorization=TOKEN;if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}return fetch(url,o).then(function(r){if(r.status===401){doLogout();throw new Error("expired")}return r.json()})}
-async function loadAll(){
-  document.getElementById("tbody").innerHTML='<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">¼ÓÔØÖĞ...</td></tr>';
-  try{var d=await api("/api/admin/matches");MATCHES=d.matches||[];d=await api("/api/admin/overrides");OVERRIDES=d.overrides||[];renderMatches();renderOverrides();document.getElementById("sMatches").textContent=MATCHES.length;document.getElementById("sOverrides").textContent=OVERRIDES.length;document.getElementById("sEnabled").textContent=OVERRIDES.filter(function(o){return o.enabled}).length}catch(e){}
-}
-function renderMatches(){var h="";for(var i=0;i<Math.min(MATCHES.length,40);i++){var m=MATCHES[i];var ov=OVERRIDES.find(function(o){return String(o.mid)===String(m.id)&&o.enabled});h+='<tr><td>'+esc(m.league)+'</td><td><b>'+esc(m.home)+'</b> vs <b>'+esc(m.away)+'</b></td><td style="font-size:11px;color:var(--muted)">'+esc(m.kickoff)+'</td><td style="font-family:monospace;font-size:11px">'+(m.sp_win||"-")+'/'+(m.sp_draw||"-")+'/'+(m.sp_lose||"-")+'</td><td style="font-size:11px">'+(m.handicap||0)+'</td><td>'+(ov?'<span class="badge on">ÒÑ¸²¸Ç</span>':'<span class="badge off">Î´¸²¸Ç</span>')+'</td><td><button class="btn sm primary" onclick="editMatch(\''+m.id+'\')">ĞŞ¸Ä</button></td></tr>'}document.getElementById("tbody").innerHTML=h||'<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">ÎŞÊı¾İ</td></tr>'}
-function renderOverrides(){var h="";var fk={prob_home:"Ö÷Ê¤",prob_draw:"Æ½¾Ö",prob_away:"¿ÍÊ¤",over25:"´ó2.5",btts:"BTTS",top_score:"±È·Ö"};for(var i=0;i<OVERRIDES.length;i++){var o=OVERRIDES[i];var tags=[];for(var k in o.fields||{}){var v=o.fields[k];tags.push('<span class="ov-tag">'+(fk[k]||k)+':'+(typeof v==="number"?(v*100).toFixed(0):v)+'</span>')}h+='<tr><td><b>'+esc(o.home)+'</b> vs <b>'+esc(o.away)+'</b></td><td>'+tags.join("")+'</td><td style="font-size:11px;color:var(--muted)">'+esc(o.note||"¡ª")+'</td><td><span class="badge '+(o.enabled?"on":"off")+'" style="cursor:pointer" onclick="toggleOverride(\''+o.id+'\','+!o.enabled+')">'+(o.enabled?"ÆôÓÃ":"Í£ÓÃ")+'</span></td><td><button class="btn sm" onclick="editExisting(\''+o.id+'\')">±à¼­</button> <button class="btn sm danger" onclick="deleteOverride(\''+o.id+'\')">É¾³ı</button></td></tr>'}document.getElementById("overridesTable").innerHTML=h||'<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">ÔİÎŞ¸²¸Ç¹æÔò</td></tr>'}
-function editMatch(mid){EDIT_MID=mid;var m=MATCHES.find(function(x){return String(x.id)===String(mid)});var ov=OVERRIDES.find(function(o){return String(o.mid)===String(mid)&&o.enabled});var f=ov?ov.fields:{};document.getElementById("modalTitle").textContent="ĞŞ¸Ä: "+(m?m.home:"?")+" vs "+(m?m.away:"?");var h='<div class="fg-row"><div class="fg"><label>Ö÷Ê¤¸ÅÂÊ %</label><input id="eph" class="inp" type="number" min="0" max="100" step="0.1" value="'+(f.prob_home!==undefined?(f.prob_home*100).toFixed(1):"")+'"></div><div class="fg"><label>Æ½¾Ö¸ÅÂÊ %</label><input id="epd" class="inp" type="number" min="0" max="100" step="0.1" value="'+(f.prob_draw!==undefined?(f.prob_draw*100).toFixed(1):"")+'"></div><div class="fg"><label>¿ÍÊ¤¸ÅÂÊ %</label><input id="epa" class="inp" type="number" min="0" max="100" step="0.1" value="'+(f.prob_away!==undefined?(f.prob_away*100).toFixed(1):"")+'"></div></div>';h+='<div class="fg-row" style="margin-top:12px"><div class="fg"><label>´ó2.5Çò¸ÅÂÊ %</label><input id="eov" class="inp" type="number" min="0" max="100" step="0.1" value="'+(f.over25!==undefined?(f.over25*100).toFixed(1):"")+'"></div><div class="fg"><label>Ô¤²â±È·Ö</label><input id="esc" class="inp" value="'+(f.top_score||"")+'"></div><div class="fg"><label>±¸×¢</label><input id="enote" class="inp" value="'+(ov?ov.note:"")+'"></div></div>';document.getElementById("editForm").innerHTML=h;document.getElementById("editModal").style.display="flex"}
+function api(url,method,body){var o={method:method||"GET",headers:{}};if(TOKEN)o.headers.Authorization=TOKEN;if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}return fetch(url,o).then(function(r){if(r.status===401){doLogout();throw new Error("expired")}return r.json()})}
+async function loadAll(){document.getElementById("tbody").innerHTML='<tr><td colspan=7 style="text-align:center;padding:40px;color:var(--muted)">åŠ è½½ä¸­...</td></tr>';try{var d=await api("/api/admin/matches");MATCHES=d.matches||[];d=await api("/api/admin/overrides");OVERRIDES=d.overrides||[];renderMatches();renderOverrides();document.getElementById("sMatches").textContent=MATCHES.length;document.getElementById("sOverrides").textContent=OVERRIDES.length;document.getElementById("sEnabled").textContent=OVERRIDES.filter(function(o){return o.enabled}).length}catch(e){}}
+function renderMatches(){var h="";for(var i=0;i<Math.min(MATCHES.length,40);i++){var m=MATCHES[i];var ov=OVERRIDES.find(function(o){return String(o.mid)===String(m.id)&&o.enabled});h+='<tr><td>'+esc(m.league)+'</td><td><b>'+esc(m.home)+'</b> vs <b>'+esc(m.away)+'</b></td><td style="font-size:11px;color:var(--muted)">'+esc(m.kickoff)+'</td><td style="font-family:monospace;font-size:11px">'+(m.sp_win||"-")+'/'+(m.sp_draw||"-")+'/'+(m.sp_lose||"-")+'</td><td style="font-size:11px">'+(m.handicap||0)+'</td><td>'+(ov?'<span class="badge on">å·²è¦†ç›–</span>':'<span class="badge off">æœªè¦†ç›–</span>')+'</td><td><button class="btn sm primary" onclick="editMatch(\''+m.id+'\')">ä¿®æ”¹</button></td></tr>'}document.getElementById("tbody").innerHTML=h||'<tr><td colspan=7 style="text-align:center;padding:40px;color:var(--muted)">æ— æ•°æ®</td></tr>'}
+function renderOverrides(){var h="";var fk={prob_home:"ä¸»èƒœ",prob_draw:"å¹³å±€",prob_away:"å®¢èƒœ",over25:"å¤§2.5",btts:"BTTS",top_score:"æ¯”åˆ†"};for(var i=0;i<OVERRIDES.length;i++){var o=OVERRIDES[i];var tags=[];for(var k in o.fields||{}){var v=o.fields[k];tags.push('<span class="ov-tag">'+(fk[k]||k)+':'+(typeof v==="number"?(v*100).toFixed(0):v)+'</span>')}h+='<tr><td><b>'+esc(o.home)+'</b> vs <b>'+esc(o.away)+'</b></td><td>'+tags.join("")+'</td><td style="font-size:11px;color:var(--muted)">'+esc(o.note||"â€”")+'</td><td><span class="badge '+(o.enabled?"on":"off")+'" style="cursor:pointer" onclick="toggleOverride(\''+o.id+'\','+!o.enabled+')">'+(o.enabled?"å¯ç”¨":"åœç”¨")+'</span></td><td><button class="btn sm" onclick="editExisting(\''+o.id+'\')">ç¼–è¾‘</button> <button class="btn sm danger" onclick="deleteOverride(\''+o.id+'\')">åˆ é™¤</button></td></tr>'}document.getElementById("overridesTable").innerHTML=h||'<tr><td colspan=5 style="text-align:center;padding:40px;color:var(--muted)">æš‚æ— è¦†ç›–è§„åˆ™</td></tr>'}
+function editMatch(mid){EDIT_MID=mid;var m=MATCHES.find(function(x){return String(x.id)===String(mid)});var ov=OVERRIDES.find(function(o){return String(o.mid)===String(mid)&&o.enabled});var f=ov?ov.fields:{};document.getElementById("modalTitle").textContent="ä¿®æ”¹: "+(m?m.home:"?")+" vs "+(m?m.away:"?");var h='<div class="fg-row"><div class="fg"><label>ä¸»èƒœæ¦‚ç‡ %</label><input id="eph" class="inp" type="number" min=0 max=100 step=0.1 value="'+(f.prob_home!==undefined?(f.prob_home*100).toFixed(1):"")+'"></div><div class="fg"><label>å¹³å±€æ¦‚ç‡ %</label><input id="epd" class="inp" type="number" min=0 max=100 step=0.1 value="'+(f.prob_draw!==undefined?(f.prob_draw*100).toFixed(1):"")+'"></div><div class="fg"><label>å®¢èƒœæ¦‚ç‡ %</label><input id="epa" class="inp" type="number" min=0 max=100 step=0.1 value="'+(f.prob_away!==undefined?(f.prob_away*100).toFixed(1):"")+'"></div></div>';h+='<div class="fg-row" style="margin-top:12px"><div class="fg"><label>å¤§2.5çƒæ¦‚ç‡ %</label><input id="eov" class="inp" type="number" min=0 max=100 step=0.1 value="'+(f.over25!==undefined?(f.over25*100).toFixed(1):"")+'"></div><div class="fg"><label>é¢„æµ‹æ¯”åˆ†</label><input id="esc" class="inp" value="'+(f.top_score||"")+'"></div><div class="fg"><label>å¤‡æ³¨</label><input id="enote" class="inp" value="'+(ov?ov.note:"")+'"></div></div>';document.getElementById("editForm").innerHTML=h;document.getElementById("editModal").style.display="flex"}
 function editExisting(oid){var ov=OVERRIDES.find(function(o){return o.id===oid});if(ov)editMatch(ov.mid)}
-async function saveOverride(){if(!EDIT_MID)return;var fields={};var vs=[["eph","prob_home",100],["epd","prob_draw",100],["epa","prob_away",100],["eov","over25",100]];for(var i=0;i<vs.length;i++){var el=document.getElementById(vs[i][0]);if(el&&el.value!=="")fields[vs[i][1]]=parseFloat(el.value)/vs[i][2]}var el=document.getElementById("esc");if(el&&el.value.trim())fields.top_score=el.value.trim();el=document.getElementById("enote");var note=el?el.value:"";var m=MATCHES.find(function(x){return String(x.id)===String(EDIT_MID)});try{var r=await api("/api/admin/overrides","POST",{mid:EDIT_MID,home:m?m.home:"",away:m?m.away:"",fields:fields,note:note});if(r.status==="ok"){toast("ÒÑ±£´æ");loadAll()}}catch(e){toast("±£´æÊ§°Ü","err")}document.getElementById("editModal").style.display="none";EDIT_MID=null}
-async function deleteOverride(oid){if(!confirm("È·¶¨É¾³ı£¿"))return;try{var r=await api("/api/admin/overrides/"+oid,"DELETE");if(r.status==="ok"){toast("ÒÑÉ¾³ı");loadAll()}}catch(e){toast("É¾³ıÊ§°Ü","err")}}
+async function saveOverride(){if(!EDIT_MID)return;var fields={};var vs=[["eph","prob_home",100],["epd","prob_draw",100],["epa","prob_away",100],["eov","over25",100]];for(var i=0;i<vs.length;i++){var el=document.getElementById(vs[i][0]);if(el&&el.value!=="")fields[vs[i][1]]=parseFloat(el.value)/vs[i][2]}var elsc=document.getElementById("esc");if(elsc&&elsc.value.trim())fields.top_score=elsc.value.trim();var elnote=document.getElementById("enote");var note=elnote?elnote.value:"";var m=MATCHES.find(function(x){return String(x.id)===String(EDIT_MID)});try{var r=await api("/api/admin/overrides","POST",{mid:EDIT_MID,home:m?m.home:"",away:m?m.away:"",fields:fields,note:note});if(r.status==="ok"){toast("å·²ä¿å­˜");loadAll()}}catch(e){toast("ä¿å­˜å¤±è´¥","err")}closeModal()}
+async function deleteOverride(oid){if(!confirm("ç¡®å®šåˆ é™¤ï¼Ÿ"))return;try{var r=await api("/api/admin/overrides/"+oid,"DELETE");if(r.status==="ok"){toast("å·²åˆ é™¤");loadAll()}}catch(e){toast("åˆ é™¤å¤±è´¥","err")}}
 async function toggleOverride(oid,enabled){try{await api("/api/admin/overrides/"+oid,"PATCH",{enabled:enabled});loadAll()}catch(e){}}
+function closeModal(){document.getElementById("editModal").style.display="none";EDIT_MID=null}
 function showPwd(){document.getElementById("pwdModal").style.display="flex"}
-async function changePwd(){var o=document.getElementById("pwdOld").value,n=document.getElementById("pwdNew").value,n2=document.getElementById("pwdNew2").value;if(n!==n2){toast("Á½´ÎÃÜÂë²»Ò»ÖÂ","err");return}if(n.length<6){toast("ÖÁÉÙ6Î»","err");return}try{var r=await api("/api/admin/change-password","POST",{old:o,new:n});if(r.status==="ok"){toast("ÒÑĞŞ¸Ä£¬ÇëÖØĞÂµÇÂ¼");setTimeout(doLogout,1500);document.getElementById("pwdModal").style.display="none"}else{toast(r.message,"err")}}catch(e){}}
+async function changePwd(){var o=document.getElementById("pwdOld").value,n=document.getElementById("pwdNew").value,n2=document.getElementById("pwdNew2").value;if(n!==n2){toast("ä¸¤æ¬¡å¯†ç ä¸ä¸€è‡´","err");return}if(n.length<6){toast("è‡³å°‘6ä½","err");return}try{var r=await api("/api/admin/change-password","POST",{old:o,new:n});if(r.status==="ok"){toast("å·²ä¿®æ”¹ï¼Œè¯·é‡æ–°ç™»å½•");setTimeout(doLogout,1500);document.getElementById("pwdModal").style.display="none"}else{toast(r.message,"err")}}catch(e){}}
 function esc(s){if(!s)return"";var d=document.createElement("div");d.textContent=s;return d.innerHTML}
-document.getElementById("editModal").addEventListener("click",function(e){if(e.target===this){document.getElementById("editModal").style.display="none";EDIT_MID=null}});
+document.getElementById("editModal").addEventListener("click",function(e){if(e.target===this)closeModal()});
 document.getElementById("pwdModal").addEventListener("click",function(e){if(e.target===this)document.getElementById("pwdModal").style.display="none"});
 </script></body></html>
