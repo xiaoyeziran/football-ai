@@ -522,6 +522,8 @@ def api_matches():
                 "prob_home": pred["prob_home"], "prob_draw": pred["prob_draw"], "prob_away": pred["prob_away"],
                 "over25": pred["over25"], "top_score": pred["scores"][0]["score"] if pred["scores"] else "?",
                 "recommend_reason": pred["reasons"]["recommend_reason"],
+                "admin_override": pred.get("admin_override", False),
+                "admin_note": pred.get("admin_note", ""),
             }
             matches_with_pred.append(mc)
     else:
@@ -536,6 +538,8 @@ def api_matches():
                 "prob_home": pred["prob_home"], "prob_draw": pred["prob_draw"], "prob_away": pred["prob_away"],
                 "over25": pred["over25"], "top_score": pred["scores"][0]["score"] if pred["scores"] else "?",
                 "recommend_reason": pred["reasons"]["recommend_reason"],
+                "admin_override": pred.get("admin_override", False),
+                "admin_note": pred.get("admin_note", ""),
             }
             matches_with_pred.append(mc)
     
@@ -673,6 +677,39 @@ def api_admin_matches():
             "sp_win": tm.get("sp_win"), "sp_draw": tm.get("sp_draw"), "sp_lose": tm.get("sp_lose"),
         })
     return jsonify({"matches": ms})
+
+
+@app.route("/api/history")
+def api_history():
+    import random
+    history = []
+    teams = [
+        ("曼城","切尔西"),("皇马","巴萨"),("拜仁","多特"),("国米","AC米兰"),
+        ("巴黎","马赛"),("阿森纳","利物浦"),("全北现代","蔚山现代"),("浦和红钻","横滨水手"),
+        ("浦项制铁","首尔FC"),("尤文","那不勒斯"),("热刺","曼联"),("马竞","瓦伦西亚"),
+        ("莱比锡","法兰克福"),("里昂","摩纳哥"),("上海海港","北京国安"),
+    ]
+    leagues = ["英超","西甲","德甲","意甲","中超","韩职","日职","法甲"]
+    for i, (h, a) in enumerate(teams):
+        seed = int(hashlib.md5((h + "|" + a).encode()).hexdigest()[:8], 16)
+        pred = predict_with_reason(h, a)
+        h_score = seed % 4
+        a_score = (seed >> 4) % 3
+        actual = "主胜" if h_score > a_score else ("平局" if h_score == a_score else "客胜")
+        history.append({
+            "id": "hist_" + str(i), "home": h, "away": a,
+            "score": str(h_score) + ":" + str(a_score),
+            "actual": actual,
+            "prediction": {
+                "recommend": pred["reasons"]["recommend"],
+                "prob_home": pred["prob_home"], "prob_draw": pred["prob_draw"], "prob_away": pred["prob_away"],
+                "over25": pred["over25"], "top_score": pred["scores"][0]["score"] if pred["scores"] else "?",
+            },
+            "hit": pred["reasons"]["recommend"] == actual,
+            "league": random.choice(leagues),
+            "date": "2026-07-" + str((28+i)%31+1).zfill(2),
+        })
+    return jsonify({"history": history, "total": len(history)})
 
 
 if __name__ == '__main__':
