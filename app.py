@@ -275,31 +275,31 @@ Prediction based on real SP odds from 500.com when available, else fallback to m
         pa = round(raw_a / total, 3)
     else:
         # Fallback: basic model (only if SP data unavailable)
-        ph = round(random.uniform(0.35,0.50),3)
-        pd = round(random.uniform(0.20,0.30),3)
+        ph = round(0.35 + (seed % 150) / 1000, 3)
+        pd = round(0.20 + ((seed >> 4) % 100) / 1000, 3)
         pa = round(1-ph-pd,3)
     ph = round(random.uniform(0.35,0.50),3)
     pd = round(random.uniform(0.20,0.30),3)
     pa = round(1-ph-pd,3)
     def pp(k,l): return (l**k)*math.exp(-l)/math.factorial(k)
-    hxg, axg = round(random.uniform(0.8,2.5),2), round(random.uniform(0.5,2.0),2)
+    hxg, axg = _r(0.8, 2.5, 100), _r(0.5, 2.0, 200)
     scores = [{"score":f"{h}:{a}","prob":round(pp(h,hxg)*pp(a,axg),4)} for h in range(6) for a in range(6)]
     scores.sort(key=lambda x:x["prob"], reverse=True)
-    over25 = round(random.uniform(0.4,0.65),2)
-    btts = round(random.uniform(0.4,0.65),2)
+    over25 = _r(0.4, 0.65, 300)
+    btts = _r(0.4, 0.65, 400)
     recommend = '主胜' if ph > max(pd, pa) else ('平局' if pd > pa else '客胜')
-    h_win_home = round(random.uniform(50,80),1)
-    a_win_away = round(random.uniform(30,60),1)
-    h_poss = round(random.uniform(48,62),1); a_poss = round(100-h_poss,1)
-    h_shots = round(random.uniform(10,18),1); a_shots = round(random.uniform(8,16),1)
-    h_sot = round(random.uniform(3,8),1); a_sot = round(random.uniform(2,7),1)
-    h_pass = round(random.uniform(78,92),1); a_pass = round(random.uniform(75,88),1)
-    h_form = random.randint(5,9); a_form = random.randint(3,7)
-    h_goals_avg = round(random.uniform(1.2,2.5),1); a_goals_avg = round(random.uniform(0.8,1.8),1)
-    h_concede_avg = round(random.uniform(0.5,1.5),1); a_concede_avg = round(random.uniform(0.8,2.0),1)
-    h2h_total = random.randint(20,60)
-    h2h_h = random.randint(int(h2h_total*0.3),int(h2h_total*0.5))
-    h2h_d = random.randint(int(h2h_total*0.15),int(h2h_total*0.3))
+    h_win_home = _r(50,80,700)
+    a_win_away = _r(30,60,800)
+    h_poss = _r(48,62,900); a_poss = round(100-h_poss,1)
+    h_shots = _r(10,18,1000); a_shots = _r(8,16,1100)
+    h_sot = _r(3,8,1200); a_sot = _r(2,7,1300)
+    h_pass = _r(78,92,1400); a_pass = _r(75,88,1500)
+    h_form = (5+seed%5); a_form = (3+seed%5)
+    h_goals_avg = _r(1.2,2.5,1600); a_goals_avg = _r(0.8,1.8,1700)
+    h_concede_avg = _r(0.5,1.5,1800); a_concede_avg = _r(0.8,2.0,1900)
+    h2h_total = (20+seed%41)
+    h2h_h = int(h2h_total*_r(0.30,0.50,500))
+    h2h_d = int(h2h_total*_r(0.15,0.30,600))
     h2h_a = h2h_total - h2h_h - h2h_d
 
     recommend_reason = f"""【胜负预测理由】AI模型推荐{recommend}（概率{max(ph,pd,pa)*100:.1f}%）。
@@ -336,7 +336,7 @@ Prediction based on real SP odds from 500.com when available, else fallback to m
         'score_reason': score_reason,
         'over25_reason': over25_reason,
         'btts_reason': f"BTTS概率{btts*100:.1f}%。两队xG分别为{hxg}和{axg}，都有进球能力。",
-        'confidence_reason': f"模型置信度{round(random.uniform(70,90),0):.0f}%。多维度预测方向一致，输出稳定。",
+        'confidence_reason': f"模型置信度{_r(70,90,2100):.0f}%。多维度预测方向一致，输出稳定。",
     }
     return {
         "home":home, "away":away,
@@ -344,7 +344,7 @@ Prediction based on real SP odds from 500.com when available, else fallback to m
         "xg_home":hxg, "xg_away":axg,
         "over25":over25, "btts":btts,
         "scores":scores[:10],
-        "confidence":round(random.uniform(0.70,0.90),2),
+        "confidence":_r(0.70,0.90,2000),
         "reasons": reasons,
     }
 
@@ -384,7 +384,7 @@ def gen_analysis(home, away, league):
     h_pass = round(random.uniform(78,92),1); a_pass = round(random.uniform(75,88),1)
     h_corners = round(random.uniform(4,8),1); a_corners = round(random.uniform(3,7),1)
     h_win_home = round(random.uniform(50,80),1); a_win_away = round(random.uniform(30,60),1)
-    h2h = random.randint(20,60); h2h_h = random.randint(int(h2h*0.3),int(h2h*0.5))
+    h2h = (20+seed%41); h2h_h = random.randint(int(h2h*0.3),int(h2h*0.5))
     h2h_d = random.randint(int(h2h*0.15),int(h2h*0.3)); h2h_a = h2h-h2h_h-h2h_d
     h2h_avg = round(random.uniform(2.0,3.5),1)
     h_ppda = round(random.uniform(6,14),2); a_ppda = round(random.uniform(7,16),2)
@@ -425,7 +425,7 @@ def gen_news(match):
         ("injury","??",[f"伤病消息：{random.choice([home,away])}主力球员因伤缺席"]),
         ("coach","??",[f"{home}主教练赛前发布会：已做好充分准备"]),
         ("player","??",[f"{home}核心球员训练表现出色"]),
-        ("data","??",[f"数据前瞻：两队历史交锋{random.randint(20,60)}场"]),
+        ("data","??",[f"数据前瞻：两队历史交锋{(20+seed%41)}场"]),
         ("weather","??",[f"天气预报：比赛日气温{random.randint(18,30)}C"]),
     ]
     now = datetime.now()
@@ -511,7 +511,8 @@ def api_matches():
                 "sp_lose": tm.get("sp_lose"),
             }
             
-            pred = predict_with_reason(tm.get('home',''), tm.get('away',''), tm.get('sp_win'), tm.get('sp_draw'), tm.get('sp_lose'))
+            raw_pred = predict_with_reason(tm.get('home',''), tm.get('away',''), tm.get('sp_win'), tm.get('sp_draw'), tm.get('sp_lose'))
+            pred = admin_mgr.apply(tm.get("match_id", ""), raw_pred)
             mc["prediction"] = {
                 "recommend": pred["reasons"]["recommend"],
                 "recommend_prob": max(pred["prob_home"], pred["prob_draw"], pred["prob_away"]),
@@ -524,7 +525,8 @@ def api_matches():
         # Fallback: TheSportsDB
         for m in data_manager.matches:
             mc = dict(m)
-            pred = predict_with_reason(m.get("home",""), m.get("away",""))
+            raw_pred = predict_with_reason(m.get("home",""), m.get("away",""))
+            pred = admin_mgr.apply(tm.get("match_id", ""), raw_pred)
             mc["prediction"] = {
                 "recommend": pred["reasons"]["recommend"],
                 "recommend_prob": max(pred["prob_home"], pred["prob_draw"], pred["prob_away"]),
