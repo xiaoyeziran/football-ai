@@ -367,18 +367,62 @@ def index():
 
 @app.route('/api/matches')
 def api_matches():
+    # Use ticai real schedule data, fall back to TheSportsDB
+    ticai_matches = ticai.get_schedule()
     matches_with_pred = []
-    for m in data_manager.matches:
-        mc = dict(m)
-        pred = predict_with_reason(m.get('home',''), m.get('away',''))
-        mc['prediction'] = {
-            'recommend': pred['reasons']['recommend'],
-            'recommend_prob': max(pred['prob_home'], pred['prob_draw'], pred['prob_away']),
-            'prob_home': pred['prob_home'], 'prob_draw': pred['prob_draw'], 'prob_away': pred['prob_away'],
-            'over25': pred['over25'], 'top_score': pred['scores'][0]['score'] if pred['scores'] else '?',
-            'recommend_reason': pred['reasons']['recommend_reason'],
-        }
-        matches_with_pred.append(mc)
+    
+    if ticai_matches:
+        for tm in ticai_matches[:60]:
+            home = tm.get("home", "")
+            away = tm.get("away", "")
+            league = tm.get("league", "")
+            
+            # Map ticai fields to match format
+            mc = {
+                "id": tm.get("match_id", ""),
+                "home": home,
+                "away": away,
+                "home_en": home,
+                "away_en": away,
+                "league": league,
+                "league_flag": league[:2],
+                "date": tm.get("kickoff", ""),
+                "status": "scheduled",
+                "home_score": None,
+                "away_score": None,
+                "home_color": "#22d3ee",
+                "away_color": "#ef4444",
+                "venue": league,
+                "round": tm.get("kickoff", ""),
+                "handicap": tm.get("handicap", 0),
+                "sp_win": tm.get("sp_win"),
+                "sp_draw": tm.get("sp_draw"),
+                "sp_lose": tm.get("sp_lose"),
+            }
+            
+            pred = predict_with_reason(home, away)
+            mc["prediction"] = {
+                "recommend": pred["reasons"]["recommend"],
+                "recommend_prob": max(pred["prob_home"], pred["prob_draw"], pred["prob_away"]),
+                "prob_home": pred["prob_home"], "prob_draw": pred["prob_draw"], "prob_away": pred["prob_away"],
+                "over25": pred["over25"], "top_score": pred["scores"][0]["score"] if pred["scores"] else "?",
+                "recommend_reason": pred["reasons"]["recommend_reason"],
+            }
+            matches_with_pred.append(mc)
+    else:
+        # Fallback: TheSportsDB
+        for m in data_manager.matches:
+            mc = dict(m)
+            pred = predict_with_reason(m.get("home",""), m.get("away",""))
+            mc["prediction"] = {
+                "recommend": pred["reasons"]["recommend"],
+                "recommend_prob": max(pred["prob_home"], pred["prob_draw"], pred["prob_away"]),
+                "prob_home": pred["prob_home"], "prob_draw": pred["prob_draw"], "prob_away": pred["prob_away"],
+                "over25": pred["over25"], "top_score": pred["scores"][0]["score"] if pred["scores"] else "?",
+                "recommend_reason": pred["reasons"]["recommend_reason"],
+            }
+            matches_with_pred.append(mc)
+    
     return jsonify(matches_with_pred)
 
 @app.route('/api/sim')
