@@ -63,7 +63,7 @@ def _fetch_500():
         sp_values = []
         if len(tds) >= 6:
             sp_text = re.sub(r"<[^>]+>", "", tds[5]).strip()
-            sp_values = re.findall(r"(\d+\.\d+)", sp_text)
+            sp_values = re.findall(r"\d+\.\d{2}", sp_text)
 
         match = {
             "match_id": attrs.get("id", ""),
