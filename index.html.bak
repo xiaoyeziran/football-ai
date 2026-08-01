@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚽ Football AI Analyzer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#0a0e17;color:#e0e6ed;min-height:100vh}
+.nav{position:fixed;top:0;left:0;right:0;height:56px;background:#111827;border-bottom:1px solid #1e293b;display:flex;align-items:center;padding:0 24px;z-index:100;gap:8px;flex-wrap:wrap}
+.nav .logo{font-size:18px;font-weight:700;color:#22d3ee;margin-right:16px}
+.nav a{color:#94a3b8;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer}.nav a:hover,.nav a.active{background:#1e293b;color:#22d3ee}
+.main{padding:72px 24px 24px;max-width:1400px;margin:0 auto}.page{display:none}.page.active{display:block}
+h2{font-size:20px;color:#22d3ee;margin-bottom:16px}
+.card{background:#111827;border:1px solid #1e293b;border-radius:12px;padding:20px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:#0f172a;border-radius:8px;padding:16px;text-align:center}
+.stat .val{font-size:28px;font-weight:700;color:#22d3ee}.stat .lbl{font-size:12px;color:#64748b;margin-top:4px}
+.btn{display:inline-block;padding:10px 24px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-primary{background:#22d3ee;color:#0a0e17}.btn-green{background:#34d399;color:#0a0e17}.btn-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);color:#fff}
+select,input{background:#0f172a;border:1px solid #1e293b;color:#e0e6ed;padding:10px 14px;border-radius:8px;font-size:14px;width:100%}
+.row{display:flex;align-items:center;padding:12px 16px;background:#0f172a;border-radius:8px;margin-bottom:8px;gap:12px;flex-wrap:wrap}
+.score{font-size:18px;font-weight:700;color:#22d3ee}
+.badge{padding:2px 8px;border-radius:4px;font-size:11px}
+.badge-live{background:rgba(239,68,68,0.2);color:#f87171}
+.badge-done{background:rgba(52,211,153,0.15);color:#34d399}
+.badge-soon{background:rgba(251,191,36,0.15);color:#fbbf24}
+.bar-row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.bar-row .lbl{width:40px;font-size:12px;color:#64748b;text-align:right}
+.bar-bg{flex:1;height:24px;background:#0f172a;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:#0a0e17}
+.bar-row .pct{width:50px;font-size:14px;font-weight:700;text-align:right}
+.sec{background:#0f172a;border-radius:8px;padding:16px;margin:12px 0}
+.sec h4{color:#a78bfa;font-size:13px;margin-bottom:8px;font-weight:600}
+.sec p{color:#94a3b8;font-size:12px;line-height:1.8;white-space:pre-wrap}
+.sec .di{color:#64748b;font-size:11px;padding:2px 0}
+.stars{color:#fbbf24;font-size:18px}
+.purple{background:linear-gradient(135deg,#1a1033,#111827);border:1px solid #6d28d9;border-radius:12px;padding:16px}
+.news-item{display:flex;gap:12px;padding:12px 16px;background:#0f172a;border-radius:8px;margin-bottom:8px;border-left:3px solid #1e293b}
+.news-item.expert{border-left-color:#3b82f6}.news-item.odds{border-left-color:#f59e0b}.news-item.injury{border-left-color:#f87171}
+.news-item.coach{border-left-color:#a78bfa}.news-item.player{border-left-color:#34d399}.news-item.data{border-left-color:#22d3ee}
+.loading{text-align:center;padding:40px;color:#64748b}
+.pred-card{background:#111827;border:1px solid #1e293b;border-radius:12px;padding:16px;margin-bottom:12px}
+.pred-card .match-name{font-size:16px;font-weight:700;margin-bottom:8px}
+.pred-card .pred-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.pred-card .pred-item{background:#0f172a;border-radius:8px;padding:10px 14px;text-align:center;min-width:80px}
+.pred-card .pred-item .label{font-size:10px;color:#64748b}
+.pred-card .pred-item .value{font-size:18px;font-weight:700;margin-top:4px}
+.pred-card .reason{font-size:11px;color:#64748b;line-height:1.6;margin-top:8px;padding:8px;background:#0a0e17;border-radius:6px}
+</style></head><body>
+<div class="nav">
+<span class="logo">⚽ Football AI</span>
+<a onclick="show('home')" class="active" id="n-home">🏠 首页</a>
+<a onclick="show('matches')" id="n-matches">📊 比赛</a>
+<a onclick="show('predict')" id="n-predict">🤖 AI预测</a>
+<a onclick="show('mystical')" id="n-mystical">🔮 玄学</a>
+<a onclick="show('analysis')" id="n-analysis">📝 详细分析</a>
+<a onclick="show('news')" id="n-news">📰 新闻</a>
+<a onclick="show('sim')" id="n-sim">🎮 模拟投注</a>
+<a href="/download" style="color:#fbbf24">📥 下载</a>
+</div>
+<div class="main">
+<div class="page active" id="p-home">
+<h2>⚽ Football AI Analyzer v5.0</h2>
+<p style="color:#64748b;margin-bottom:8px">实时数据 · AI预测+理由 · 玄学分析 · 模拟投注</p>
+<p style="color:#475569;font-size:11px;margin-bottom:24px" id="update-info">数据加载中...</p>
+<div class="grid4" id="home-stats"></div>
+<div class="card" style="margin-top:16px"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">📺 下一场比赛预测</h3><div id="next-match"></div></div>
+<div class="card" style="margin-top:16px"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">🔥 近期比赛+预测</h3><div id="recent-matches"></div></div>
+</div>
+<div class="page" id="p-matches"><h2>📊 比赛列表</h2><div id="match-list"></div></div>
+<div class="page" id="p-predict"><h2>🤖 AI智能预测</h2>
+<div class="card"><div class="grid2"><div><label style="font-size:12px;color:#64748b">选择比赛</label><select id="sel-match"></select></div><div style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="doPredict()">🤖 生成预测</button></div></div></div><div id="pred-result"></div></div>
+<div class="page" id="p-mystical"><h2>🔮 玄学预测</h2>
+<div class="purple"><div class="grid3"><div><label style="font-size:12px;color:#a78bfa">星座</label><select id="sel-zodiac">''' + ''.join(f'<option>{z}</option>' for z in ZODIAC) + '''</select></div>
+<div><label style="font-size:12px;color:#a78bfa">主队</label><input id="m-home" placeholder="利物浦"></div>
+<div><label style="font-size:12px;color:#a78bfa">客队</label><input id="m-away" placeholder="阿森纳"></div></div>
+<div style="text-align:center;margin-top:16px"><button class="btn btn-purple" onclick="doMystical()">🔮 开始预测</button></div></div><div id="myst-result"></div></div>
+<div class="page" id="p-analysis"><h2>📝 详细分析</h2>
+<div class="card"><div class="grid2"><div><label style="font-size:12px;color:#64748b">选择比赛</label><select id="sel-analysis"></select></div><div style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="doAnalysis()">📊 生成分析</button></div></div></div><div id="analysis-result"></div></div>
+<div class="page" id="p-news"><h2>📰 实时新闻</h2>
+<div class="card"><div class="grid2"><div><label style="font-size:12px;color:#64748b">选择比赛</label><select id="sel-news"></select></div><div style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="loadNews()">🔄 刷新</button></div></div></div><div id="news-list"></div></div>
+<div class="page" id="p-sim"><h2>🎮 模拟投注</h2>
+<p style="color:#64748b;margin-bottom:16px">虚拟资金¥10,000 · 自动结算</p>
+<div class="grid4" id="sim-stats"></div>
+<div class="grid2" style="margin-top:16px">
+<div class="card"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">📝 下注</h3>
+<div style="margin-bottom:12px"><label style="font-size:12px;color:#64748b">比赛</label><select id="sel-sim-match"></select></div>
+<div style="margin-bottom:12px"><label style="font-size:12px;color:#64748b">类型</label><select id="sel-bet-type"><option>胜平负</option><option>大小球</option></select></div>
+<div style="margin-bottom:12px"><label style="font-size:12px;color:#64748b">选择</label><select id="sel-bet-sel"></select></div>
+<div style="margin-bottom:12px"><label style="font-size:12px;color:#64748b">赔率</label><input id="inp-odds" type="number" step="0.01" value="1.85"></div>
+<div style="margin-bottom:12px"><label style="font-size:12px;color:#64748b">金额¥</label><input id="inp-amount" type="number" value="100"></div>
+<button class="btn btn-green" onclick="placeBet()" style="width:100%">💰 下注</button>
+<button class="btn" style="width:100%;margin-top:8px;background:#1e293b;color:#94a3b8" onclick="settleBets()">🔄 结算</button>
+</div>
+<div class="card"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">📋 投注记录</h3><div id="bet-history"></div></div>
+</div></div>
+</div>
+<script>
+var MATCHES=[];
+function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.querySelectorAll('.nav a').forEach(function(a){a.classList.remove('active')});document.getElementById('p-'+id).classList.add('active');document.getElementById('n-'+id).classList.add('active');}
+function matchRow(m,showPred){var sc=m.status!=='scheduled'?'<span class="score">'+m.home_score+':'+m.away_score+'</span>':'<span style="color:#475569;margin:0 12px">VS</span>';var st=m.status==='live'?'<span class="badge badge-live">● 进行中</span>':m.status==='finished'?'<span class="badge badge-done">已结束</span>':'<span class="badge badge-soon">未开始</span>';var predHtml='';if(showPred&&m.prediction){var p=m.prediction;predHtml='<span style="color:#a78bfa;font-size:11px;margin-left:8px">预测: '+p.recommend+'('+((p.recommend_prob||0)*100).toFixed(0)+'%) 大'+(p.over25>0.5?'大':'小')+'2.5 '+p.top_score+'</span>';}return '<div class="row"><span style="color:'+m.home_color+';font-weight:600">'+m.home+'</span>'+sc+'<span style="color:'+m.away_color+';font-weight:600">'+m.away+'</span>'+predHtml+'<span style="flex:1"></span><span style="color:#64748b;font-size:11px">'+m.league+' '+m.date+'</span>'+st+'</div>';}
+function renderAll(){
+var s='<div class="stat"><div class="val">'+MATCHES.length+'</div><div class="lbl">总比赛</div></div>';
+s+='<div class="stat"><div class="val" style="color:#f87171">'+MATCHES.filter(function(m){return m.status==='live'}).length+'</div><div class="lbl">进行中</div></div>';
+s+='<div class="stat"><div class="val" style="color:#fbbf24">'+MATCHES.filter(function(m){return m.status==='scheduled'}).length+'</div><div class="lbl">未开始</div></div>';
+s+='<div class="stat"><div class="val" style="color:#34d399">'+MATCHES.filter(function(m){return m.status==='finished'}).length+'</div><div class="lbl">已结束</div></div>';
+document.getElementById('home-stats').innerHTML=s;
+// 下一场比赛+预测
+var next=MATCHES.find(function(m){return m.status==='scheduled'})||MATCHES.find(function(m){return m.status==='live'})||MATCHES[0];
+if(next&&next.prediction){var p=next.prediction;document.getElementById('next-match').innerHTML=
+'<div style="text-align:center;padding:16px;background:#0f172a;border-radius:10px;margin-bottom:16px"><span style="color:'+next.home_color+';font-size:22px;font-weight:700">'+next.home+'</span><span style="color:#475569;margin:0 16px">VS</span><span style="color:'+next.away_color+';font-size:22px;font-weight:700">'+next.away+'</span><p style="color:#64748b;font-size:12px;margin-top:8px">'+next.league+' · '+next.date+'</p></div>'+
+'<div class="grid3"><div class="stat"><div class="val" style="color:#3b82f6">'+(p.prob_home*100).toFixed(0)+'%</div><div class="lbl">主胜</div></div><div class="stat"><div class="val" style="color:#fbbf24">'+(p.prob_draw*100).toFixed(0)+'%</div><div class="lbl">平局</div></div><div class="stat"><div class="val" style="color:#ef4444">'+(p.prob_away*100).toFixed(0)+'%</div><div class="lbl">客胜</div></div></div>'+
+'<div class="grid3" style="margin-top:12px"><div class="stat"><div class="val" style="color:#34d399">'+(p.over25*100).toFixed(0)+'%</div><div class="lbl">大2.5</div></div><div class="stat"><div class="val" style="color:#f87171">'+((1-p.over25)*100).toFixed(0)+'%</div><div class="lbl">小2.5</div></div><div class="stat"><div class="val" style="color:#a78bfa">'+p.top_score+'</div><div class="lbl">预测比分</div></div></div>'+
+'<div style="margin-top:12px;padding:12px;background:#0a0e17;border-radius:8px;font-size:12px;color:#94a3b8;line-height:1.8"><b style="color:#a78bfa">💡 预测理由：</b>'+p.recommend_reason+'</div>';}
+// 近期比赛+预测
+var recent=MATCHES.slice(0,8);
+document.getElementById('recent-matches').innerHTML=recent.map(function(m){return matchRow(m,true);}).join('');
+// 比赛列表
+var h='';var live=MATCHES.filter(function(m){return m.status==='live'});var up=MATCHES.filter(function(m){return m.status==='scheduled'});var done=MATCHES.filter(function(m){return m.status==='finished'});
+if(live.length){h+='<h3 style="color:#94a3b8;font-size:14px;margin:16px 0 8px">🔴 进行中 ('+live.length+')</h3>';live.forEach(function(m){h+=matchRow(m,true);});}
+if(up.length){h+='<h3 style="color:#94a3b8;font-size:14px;margin:16px 0 8px">🟡 未开始 ('+up.length+')</h3>';up.forEach(function(m){h+=matchRow(m,true);});}
+if(done.length){h+='<h3 style="color:#94a3b8;font-size:14px;margin:16px 0 8px">🟢 已结束 ('+done.length+')</h3>';done.forEach(function(m){h+=matchRow(m);});}
+document.getElementById('match-list').innerHTML=h;
+var o=MATCHES.map(function(m){return '<option value="'+m.id+'">'+m.home+' vs '+m.away+' ('+m.league+')</option>';}).join('');
+document.getElementById('sel-match').innerHTML=o;document.getElementById('sel-analysis').innerHTML=o;document.getElementById('sel-news').innerHTML=o;document.getElementById('sel-sim-match').innerHTML=o;
+var bt=document.getElementById('sel-bet-type');bt.onchange=function(){var sel=document.getElementById('sel-bet-sel');sel.innerHTML=this.value==='胜平负'?'<option>主胜</option><option>平局</option><option>客胜</option>':'<option>大2.5</option><option>小2.5</option>';};bt.onchange();
+document.getElementById('update-info').textContent='最后更新: '+new Date().toLocaleString()+' | 共 '+MATCHES.length+' 场 | 每5分钟自动刷新';}
+function loadData(){fetch('/api/matches').then(function(r){return r.json();}).then(function(d){MATCHES=d;renderAll();});}
+function doPredict(){var id=document.getElementById('sel-match').value;var m=MATCHES.find(function(x){return String(x.id)===id});if(!m)return;
+fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({home:m.home,away:m.away})}).then(function(r){return r.json();}).then(function(d){
+var h='<div class="grid2" style="margin-top:16px">';
+h+='<div class="card"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">🎯 胜负预测</h3>';
+h+='<div style="text-align:center;padding:16px;background:#0f172a;border-radius:10px;margin-bottom:12px"><span style="color:'+m.home_color+';font-size:18px;font-weight:700">'+m.home+'</span><span style="color:#475569;margin:0 16px">VS</span><span style="color:'+m.away_color+';font-size:18px;font-weight:700">'+m.away+'</span></div>';
+[['主胜',d.prob_home,'#3b82f6'],['平局',d.prob_draw,'#fbbf24'],['客胜',d.prob_away,'#ef4444']].forEach(function(p){
+h+='<div class="bar-row"><span class="lbl">'+p[0]+'</span><div class="bar-bg"><div class="bar-fill" style="width:'+(p[1]*100)+'%;background:'+p[2]+'">'+(p[1]*100).toFixed(1)+'%</div></div><span class="pct" style="color:'+p[2]+'">'+(p[1]*100).toFixed(1)+'%</span></div>';});
+h+='<div style="margin-top:12px;padding:12px;background:#0a0e17;border-radius:8px;font-size:12px;color:#94a3b8;line-height:1.8"><b style="color:#a78bfa">💡 为什么这么预测：</b><br>'+d.reasons.recommend_reason+'</div>';
+h+='<p style="color:#475569;font-size:11px;margin-top:8px">置信度: '+(d.confidence*100).toFixed(0)+'% · xG: '+d.xg_home+'-'+d.xg_away+'</p></div>';
+h+='<div class="card"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">📊 比分概率</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';
+d.scores.slice(0,8).forEach(function(s,i){h+='<div style="background:#0f172a;border-radius:6px;padding:10px 4px;text-align:center;'+(i<3?'border:1px solid #22d3ee':'')+'"><div style="font-size:14px;font-weight:700;color:'+(i<3?'#22d3ee':'#e0e6ed')+'">'+s.score+'</div><div style="font-size:10px;color:#64748b">'+(s.prob*100).toFixed(0)+'%</div></div>';});
+h+='<div style="margin-top:12px;padding:12px;background:#0a0e17;border-radius:8px;font-size:12px;color:#94a3b8;line-height:1.8"><b style="color:#a78bfa">💡 比分理由：</b><br>'+d.reasons.score_reason+'</div>';
+h+='</div></div></div>';
+h+='<div class="card"><h3 style="color:#94a3b8;font-size:14px;margin-bottom:12px">📈 进球预测</h3><div class="grid3">';
+h+='<div class="stat"><div class="val" style="color:#34d399">'+(d.over25*100).toFixed(1)+'%</div><div class="lbl">大2.5</div></div>';
+h+='<div class="stat"><div class="val" style="color:#f87171">'+((1-d.over25)*100).toFixed(1)+'%</div><div class="lbl">小2.5</div></div>';
+h+='<div class="stat"><div class="val" style="color:#22d3ee">'+(d.btts*100).toFixed(1)+'%</div><div class="lbl">BTTS</div></div>';
+h+='<div style="grid-column:1/-1;margin-top:12px;padding:12px;background:#0a0e17;border-radius:8px;font-size:12px;color:#94a3b8;line-height:1.8"><b style="color:#a78bfa">💡 大小球理由：</b><br>'+d.reasons.over25_reason+'</div></div></div>';
+document.getElementById('pred-result').innerHTML=h;});}
+function doMystical(){var z=document.getElementById('sel-zodiac').value;
+fetch('/api/mystical',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({zodiac:z})}).then(function(r){return r.json();}).then(function(d){
+var h='<div class="grid2" style="margin-top:16px">';
+h+='<div class="purple" style="text-align:center"><div style="font-size:48px">'+d.emoji+'</div><div style="font-size:24px;font-weight:700;color:#a78bfa">'+d.level+'</div><div style="color:#64748b">'+d.score+'分</div><div style="width:200px;height:8px;background:#1e293b;border-radius:4px;margin:12px auto"><div style="width:'+d.score+'%;height:100%;background:linear-gradient(90deg,#6d28d9,#a78bfa);border-radius:4px"></div></div><div style="display:inline-block;padding:6px 16px;border-radius:20px;font-size:12px;background:rgba(167,139,250,0.15);color:#a78bfa">'+d.action+'</div></div>';
+h+='<div class="purple"><h4 style="color:#a78bfa;margin-bottom:12px">⭐ '+d.zodiac+'</h4><p>综合: <span class="stars">'+d.stars_o+'</span></p><p>财运: <span class="stars">'+d.stars_w+'</span></p><p style="color:#34d399;font-size:12px;margin-top:8px">'+d.advice+'</p><p style="color:#64748b;font-size:11px;margin-top:8px">幸运色: '+d.color+'</p></div></div>';
+h+='<div class="card" style="margin-top:16px"><p style="color:#e0e6ed;font-size:13px;line-height:1.8">'+d.summary+'</p></div>';
+document.getElementById('myst-result').innerHTML=h;});}
+function doAnalysis(){var id=document.getElementById('sel-analysis').value;var m=MATCHES.find(function(x){return String(x.id)===id});if(!m)return;
+document.getElementById('analysis-result').innerHTML='<div class="loading">正在生成详细分析...</div>';
+fetch('/api/analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({home:m.home,away:m.away,league:m.league})}).then(function(r){return r.json();}).then(function(d){
+var h='<div class="card" style="margin-top:16px"><h2 style="font-size:18px">⚽ '+d.match+'</h2><p style="color:#64748b;font-size:12px">'+d.league+' · '+new Date().toLocaleString()+'</p></div>';
+d.sections.forEach(function(s){h+='<div class="sec"><h4>'+s.icon+' '+s.title+'</h4><p>'+s.content+'</p>';if(s.data&&s.data.length)s.data.forEach(function(i){h+='<div class="di">• '+i+'</div>';});h+='</div>';});
+document.getElementById('analysis-result').innerHTML=h;});}
+function loadNews(){var id=document.getElementById('sel-news').value;var m=MATCHES.find(function(x){return String(x.id)===id});if(!m)return;
+fetch('/api/news',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({home:m.home,away:m.away})}).then(function(r){return r.json();}).then(function(d){
+var types={expert:'专家观点',odds:'赔率变动',injury:'伤病消息',coach:'教练发言',player:'球员动态',data:'数据前瞻',weather:'天气场地'};var tc={expert:'#3b82f6',odds:'#f59e0b',injury:'#f87171',coach:'#a78bfa',player:'#34d399',data:'#22d3ee',weather:'#64748b'};
+var h='<div style="color:#64748b;font-size:12px;margin-bottom:12px">'+d.length+'条动态 · '+m.home+' vs '+m.away+'</div>';
+d.forEach(function(n){h+='<div class="news-item '+n.type+'"><span style="font-size:24px">'+n.icon+'</span><div><div style="font-size:13px;color:#e0e6ed;line-height:1.6"><span style="background:'+tc[n.type]+'22;color:'+tc[n.type]+';padding:2px 6px;border-radius:4px;font-size:10px;margin-right:8px">'+(types[n.type]||n.type)+'</span>'+n.text+'</div><div style="font-size:11px;color:#475569;margin-top:4px">'+n.time+'</div></div></div>';});
+document.getElementById('news-list').innerHTML=h;});}
+function placeBet(){var mid=document.getElementById('sel-sim-match').value;var type=document.getElementById('sel-bet-type').value;var sel=document.getElementById('sel-bet-sel').value;var odds=parseFloat(document.getElementById('inp-odds').value);var amount=parseFloat(document.getElementById('inp-amount').value);
+fetch('/api/bet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({match_id:mid,type:type,selection:sel,odds:odds,amount:amount})}).then(function(r){return r.json();}).then(function(d){alert(d.message);if(d.success)refreshSim();});}
+function settleBets(){fetch('/api/settle',{method:'POST'}).then(function(r){return r.json();}).then(function(d){if(d.settled&&d.settled.length)d.settled.forEach(function(m){alert(m);});refreshSim();});}
+function refreshSim(){fetch('/api/sim').then(function(r){return r.json();}).then(function(d){
+document.getElementById('sim-stats').innerHTML='<div class="stat"><div class="val" style="color:#22d3ee">¥'+d.balance+'</div><div class="lbl">余额</div></div><div class="stat"><div class="val" style="color:#34d399">'+d.win_rate+'%</div><div class="lbl">命中率</div></div><div class="stat"><div class="val" style="color:#fbbf24">'+d.total+'</div><div class="lbl">总注数</div></div><div class="stat"><div class="val" style="color:#a78bfa">'+d.pending+'</div><div class="lbl">待结算</div></div>';
+var h='';if(!d.bets.length)h='<p style="color:#475569;font-size:12px;text-align:center;padding:20px">暂无投注</p>';
+else d.bets.slice().reverse().forEach(function(b){var cls=b.status==='won'?'badge-done':b.status==='lost'?'badge-live':'badge-soon';var icon=b.status==='won'?'✅':b.status==='lost'?'❌':'⏳';h+='<div class="row" style="font-size:12px"><span>'+icon+'</span><span>'+b.home+' vs '+b.away+'</span><span style="color:#64748b">'+b.type+' '+b.selection+' @'+b.odds+'</span><span>¥'+b.amount+'</span><span class="badge '+cls+'">'+(b.status==='won'?'赢得¥'+b.potential:b.status==='lost'?'亏损':'待结算')+'</span></div>';});
+document.getElementById('bet-history').innerHTML=h;});}
+loadData();refreshSim();
+setInterval(loadData,300000);setInterval(refreshSim,60000);
+</script></body></html>
