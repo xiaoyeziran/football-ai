@@ -264,6 +264,9 @@ def predict_with_reason(home, away, sp_win=None, sp_draw=None, sp_lose=None):
     """
 Prediction based on real SP odds from 500.com when available, else fallback to model
 """
+    seed = int(hashlib.md5(f"{home}|{away}".encode()).hexdigest()[:8], 16)
+    def _r(lo, hi, off=0):
+        return round(lo + ((seed + off) % int((hi - lo) * 1000)) / 1000, 2)
     # Use SP odds to derive real probabilities (inverse odds -> normalize)
     if sp_win and sp_draw and sp_lose and sp_win > 1 and sp_draw > 1 and sp_lose > 1:
         raw_h = 1.0 / sp_win
