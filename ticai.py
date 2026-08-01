@@ -58,12 +58,17 @@ def _fetch_500():
     for tag_html, row_html in trs:
         attrs = dict(re.findall(r'data-(\w+)="([^"]*)"', tag_html))
 
-        # td[5] contains compressed SP string like "1.393.856.652.532.942.54"
-        tds = re.findall(r"<td[^>]*>(.*?)</td>", row_html, re.DOTALL)
-        sp_values = []
-        if len(tds) >= 6:
-            sp_text = re.sub(r"<[^>]+>", "", tds[5]).strip()
-            sp_values = re.findall(r"\d+\.\d{2}", sp_text)
+        # Extract SP values from data-sp attributes in <p class="betbtn">
+        sp_all = []
+        for m in re.finditer(r'data-sp="(\d+\.\d+)"', row_html):
+            sp_all.append(float(m.group(1)))
+        # First 3 = normal SP (win/draw/lose), next 3 = handicap SP
+        sp_win = sp_all[0] if len(sp_all) >= 1 else None
+        sp_draw = sp_all[1] if len(sp_all) >= 2 else None
+        sp_lose = sp_all[2] if len(sp_all) >= 3 else None
+        sp_h_win = sp_all[3] if len(sp_all) >= 4 else None
+        sp_h_draw = sp_all[4] if len(sp_all) >= 5 else None
+        sp_h_lose = sp_all[5] if len(sp_all) >= 6 else None
 
         match = {
             "match_id": attrs.get("id", ""),
@@ -73,12 +78,12 @@ def _fetch_500():
             "kickoff": f"{attrs.get('matchdate', '')} {attrs.get('matchtime', '')}",
             "handicap": int(attrs.get("rangqiu", 0)) if attrs.get("rangqiu", "").lstrip("+-").isdigit() else 0,
             "status": "未开赛",
-            "sp_win": float(sp_values[0]) if len(sp_values) >= 1 else None,
-            "sp_draw": float(sp_values[1]) if len(sp_values) >= 2 else None,
-            "sp_lose": float(sp_values[2]) if len(sp_values) >= 3 else None,
-            "sp_h_win": float(sp_values[3]) if len(sp_values) >= 4 else None,
-            "sp_h_draw": float(sp_values[4]) if len(sp_values) >= 5 else None,
-            "sp_h_lose": float(sp_values[5]) if len(sp_values) >= 6 else None,
+            "sp_win": sp_win,
+            "sp_draw": sp_draw,
+            "sp_lose": sp_lose,
+            "sp_h_win": sp_h_win,
+            "sp_h_draw": sp_h_draw,
+            "sp_h_lose": sp_h_lose,
         }
         matches.append(match)
 
